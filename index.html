@@ -1,0 +1,2979 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Eunoia — Premium Gemini Assistant</title>
+  
+  <!-- Premium Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  
+  <!-- Marked.js for Markdown parsing -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  
+  <!-- Prism.js for code syntax highlighting -->
+  <link href="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/prism.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-javascript.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-css.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-sql.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-json.min.js"></script>
+
+  <!-- Chart.js for interactive analytics -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  
+  <!-- PDF.js for client-side PDF text extraction -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.min.js"></script>
+  
+  <!-- XLSX (SheetJS) for client-side Excel/CSV parsing -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+  <!-- Pyodide for in-browser Python compilation -->
+  <script src="https://cdn.jsdelivr.net/pyodide/v0.25.0/full/pyodide.js"></script>
+
+  <style>
+    /* ── CSS CUSTOM VARIABLES ───────────────────────────────────────────────── */
+    :root {
+      --color-primary:       #1a1a2e; /* Eunoia Navy */
+      --color-primary-dark:  #111122; /* Darker Navy for hover */
+      --color-accent:        #d4af37; /* Eunoia Gold */
+      --color-accent-light:  #f8f6f1; /* Eunoia Cream */
+
+      --color-bg-deep:       #faf9f6; /* Very light cream main background */
+      --color-bg-sidebar:    #ffffff;
+      --color-bg-bubble-bot: #f1efe9; /* Warm cream/gray for bot bubbles */
+      --color-bg-card:       #ffffff;
+
+      --color-text-primary:  #1a1a2e; /* Navy text */
+      --color-text-secondary:#4a4a5a;
+      --color-text-muted:    #8a7a6a;
+
+      --border-light:        1px solid #eae6df;
+      
+      --radius-sm:   6px;
+      --radius-md:   12px;
+      --radius-lg:   20px;
+      --radius-full: 9999px;
+
+      --shadow-sm:     0 2px 8px rgba(26, 26, 46, 0.04);
+      --shadow-md:     0 8px 30px rgba(26, 26, 46, 0.06);
+      --shadow-button: 0 4px 15px rgba(26, 26, 46, 0.15);
+
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+      --font-serif: Georgia, 'Times New Roman', Times, serif;
+      --color-gold: #d4af37;
+      --color-muted-gold: #8a7a6a;
+      
+      --transition-fast: 150ms ease;
+      --transition-normal: 250ms ease;
+      --gradient-header:     linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-dark) 100%);
+    }
+
+    /* ── Dark Theme Overrides ── */
+    .dark-theme {
+      --color-primary:       #faf9f6; /* Off-white for texts/headings */
+      --color-primary-dark:  #ffffff;
+      --color-bg-deep:       #0b0f19; /* Dark background */
+      --color-bg-sidebar:    #111827; /* Dark sidebar background */
+      --color-bg-bubble-bot: #1f2937; /* Dark slate for bot bubbles */
+      --color-bg-card:       #1f2937; /* Dark slate for cards */
+      
+      --color-text-primary:  #f3f4f6; /* White text */
+      --color-text-secondary:#cbd5e1; /* Slate 300 */
+      --color-text-muted:    #6b7280;  /* Muted gray */
+      
+      --border-light:        1px solid rgba(255, 255, 255, 0.08);
+      --color-accent-light:  rgba(255, 255, 255, 0.03);
+      --gradient-header:     linear-gradient(135deg, #111827 0%, #1a1a2e 100%);
+    }
+
+    /* Dark theme component overrides */
+    .dark-theme .chat-input-area {
+      background-color: var(--color-bg-sidebar);
+    }
+    .dark-theme .input-wrapper {
+      background-color: var(--color-bg-deep);
+      border-color: rgba(255, 255, 255, 0.15);
+    }
+    .dark-theme .modal {
+      background-color: var(--color-bg-card);
+    }
+    .dark-theme .stat-card {
+      background: var(--color-bg-card);
+    }
+    .dark-theme .dashboard-card {
+      background: var(--color-bg-card);
+    }
+    .dark-theme .cam-box {
+      background: var(--color-bg-card);
+    }
+    .dark-theme .attachment-badge {
+      background: var(--color-bg-card);
+    }
+    .dark-theme .integration-item {
+      background: var(--color-bg-deep);
+    }
+    .dark-theme .cal-cell {
+      background: var(--color-bg-sidebar);
+      color: var(--color-text-primary);
+    }
+    .dark-theme .cal-cell.has-event {
+      background: rgba(212, 175, 55, 0.15);
+      color: var(--color-accent);
+    }
+    .dark-theme .form-input {
+      background-color: var(--color-bg-deep);
+      border-color: rgba(255, 255, 255, 0.15);
+      color: var(--color-text-primary);
+    }
+    .dark-theme .form-input:focus {
+      border-color: var(--color-accent);
+    }
+    .dark-theme .bubble.user {
+      background-color: var(--color-gold);
+      color: #1a1a2e;
+      box-shadow: 0 4px 15px rgba(212, 175, 55, 0.2);
+    }
+    .dark-theme .bubble.user code {
+      background-color: rgba(26, 26, 46, 0.1);
+      color: #1a1a2e;
+    }
+
+    /* Custom Light/Dark Theme Toggle Switch */
+    .theme-toggle-switch-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      user-select: none;
+      margin-left: auto;
+      margin-right: 16px;
+    }
+
+    .theme-toggle-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: #ffffff; /* Always white inside the header */
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .theme-toggle-track {
+      position: relative;
+      width: 44px;
+      height: 24px;
+      background-color: #e2e8f0; /* Default Light Mode */
+      border-radius: 9999px;
+      transition: background-color 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 5px;
+      font-size: 11px;
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    .dark-theme .theme-toggle-track {
+      background-color: #334155; /* Dark Mode */
+    }
+
+    .theme-toggle-circle {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 20px;
+      height: 20px;
+      background-color: #ffffff; /* Default Light Mode */
+      border-radius: 50%;
+      transition: transform 0.2s ease, background-color 0.2s ease;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+      z-index: 2;
+    }
+
+    .dark-theme .theme-toggle-circle {
+      background-color: #0284c7; /* Dark Mode (Ocean Blue) */
+      transform: translateX(20px);
+    }
+
+    /* Sparkle SVG Animation */
+    @keyframes sparkle-pulse {
+      0%, 100% { opacity: 0.4; transform: scale(0.9) rotate(0deg); }
+      50% { opacity: 1; transform: scale(1.2) rotate(15deg); }
+    }
+    .sparkle {
+      animation: sparkle-pulse 3s ease-in-out infinite;
+      transform-origin: 70px 25px;
+    }
+
+    /* ── RESET ──────────────────────────────────────────────────────────────── */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--color-bg-deep);
+      color: var(--color-text-primary);
+      height: 100vh;
+      display: flex;
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── MAIN APPLAYOUT ─────────────────────────────────────────────────────── */
+    .app-container {
+      display: flex;
+      width: 100%;
+      height: 100%;
+      position: relative;
+    }
+
+    /* ── SIDEBAR ────────────────────────────────────────────────────────────── */
+    .sidebar {
+      width: 280px;
+      background-color: var(--color-bg-sidebar);
+      border-right: var(--border-light);
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      flex-shrink: 0;
+      transition: transform var(--transition-normal);
+      z-index: 40;
+    }
+
+    .sidebar-header {
+      padding: 20px;
+      border-bottom: var(--border-light);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-container {
+      width: 38px;
+      height: 38px;
+      background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      font-size: 20px;
+      font-weight: bold;
+      box-shadow: var(--shadow-button);
+    }
+
+    .logo-text h1 {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--color-primary);
+      line-height: 1.2;
+    }
+
+    .logo-text small {
+      font-size: 11px;
+      color: var(--color-text-muted);
+      font-weight: 500;
+    }
+
+    .new-chat-btn {
+      margin: 16px 20px 10px;
+      padding: 12px;
+      background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+      color: #ffffff;
+      border: none;
+      border-radius: var(--radius-md);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: var(--shadow-button);
+      transition: transform var(--transition-fast), opacity var(--transition-fast);
+    }
+
+    .new-chat-btn:hover {
+      opacity: 0.95;
+      transform: translateY(-1px);
+    }
+
+    .new-chat-btn:active {
+      transform: translateY(0);
+    }
+
+    .chat-history-container {
+      flex: 1;
+      overflow-y: auto;
+      padding: 0 12px;
+    }
+
+    .chat-history-title {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--color-text-muted);
+      padding: 14px 8px 6px;
+    }
+
+    .history-item {
+      width: 100%;
+      padding: 10px 12px;
+      background: transparent;
+      border: none;
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--color-text-secondary);
+      font-size: 13px;
+      text-align: left;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+      margin-bottom: 4px;
+      position: relative;
+    }
+
+    .history-item:hover {
+      background-color: var(--color-accent-light);
+      color: var(--color-primary);
+    }
+
+    .history-item.active {
+      background-color: var(--color-accent-light);
+      color: var(--color-primary);
+      font-weight: 500;
+    }
+
+    .history-item span.chat-title {
+      flex: 1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .delete-history-btn {
+      background: transparent;
+      border: none;
+      color: var(--color-text-muted);
+      cursor: pointer;
+      opacity: 0;
+      transition: opacity var(--transition-fast), color var(--transition-fast);
+      padding: 2px;
+    }
+
+    .history-item:hover .delete-history-btn {
+      opacity: 1;
+    }
+
+    .delete-history-btn:hover {
+      color: #ef4444;
+    }
+
+    .sidebar-footer {
+      padding: 16px 20px;
+      border-top: var(--border-light);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .settings-btn {
+      width: 100%;
+      padding: 10px;
+      background-color: #f1f5f9;
+      border: none;
+      border-radius: var(--radius-md);
+      color: var(--color-text-secondary);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background-color var(--transition-fast);
+    }
+
+    .settings-btn:hover {
+      background-color: #e2e8f0;
+      color: var(--color-text-primary);
+    }
+
+    /* ── MAIN AREA ──────────────────────────────────────────────────────────── */
+    .main-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      min-width: 0;
+      position: relative;
+    }
+
+    /* ── CHAT HEADER ────────────────────────────────────────────────────────── */
+    .chat-header {
+      height: 64px;
+      background: var(--gradient-header);
+      color: #ffffff;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 2px 10px rgba(26, 26, 46, 0.12);
+      z-index: 10;
+    }
+
+    .header-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .hamburger-btn {
+      display: none;
+      background: transparent;
+      border: none;
+      color: #ffffff;
+      font-size: 20px;
+      cursor: pointer;
+    }
+
+    .status-indicator {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: #ffffff;
+      box-shadow: 0 0 6px #ffffff;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    .header-title-text h2 {
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .header-title-text small {
+      font-size: 11px;
+      color: var(--color-accent-light);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .action-icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-md);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background-color: transparent;
+      color: #ffffff;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all var(--transition-fast);
+    }
+
+    .action-icon-btn:hover {
+      background-color: rgba(255, 255, 255, 0.12);
+      border-color: #ffffff;
+    }
+
+    /* ── MESSAGE LIST ───────────────────────────────────────────────────────── */
+    .message-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      background-color: var(--color-bg-deep);
+    }
+
+    /* Custom scrollbars */
+    .message-list::-webkit-scrollbar,
+    .chat-textarea::-webkit-scrollbar,
+    .chat-history-container::-webkit-scrollbar {
+      width: 6px;
+    }
+    .message-list::-webkit-scrollbar-track,
+    .chat-textarea::-webkit-scrollbar-track,
+    .chat-history-container::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    .message-list::-webkit-scrollbar-thumb,
+    .chat-textarea::-webkit-scrollbar-thumb,
+    .chat-history-container::-webkit-scrollbar-thumb {
+      background: var(--color-accent);
+      border-radius: var(--radius-full);
+    }
+    .message-list::-webkit-scrollbar-thumb:hover,
+    .chat-textarea::-webkit-scrollbar-thumb:hover,
+    .chat-history-container::-webkit-scrollbar-thumb:hover {
+      background: #b89326;
+    }
+
+    /* ── WELCOME SCREEN ─────────────────────────────────────────────────────── */
+    .welcome-screen {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 24px;
+      max-width: 600px;
+      margin: auto;
+      padding: 40px 20px;
+      animation: fadeIn var(--transition-normal);
+    }
+
+    .welcome-icon {
+      width: 72px;
+      height: 72px;
+      background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-dark) 100%);
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 36px;
+      color: #ffffff;
+      box-shadow: 0 10px 25px rgba(26, 26, 46, 0.2);
+      animation: float 3s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+
+    .welcome-screen h2 {
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--color-primary-dark);
+    }
+
+    .welcome-screen p {
+      font-size: 14px;
+      color: var(--color-text-secondary);
+      line-height: 1.6;
+    }
+
+    .welcome-mode-badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: var(--radius-full);
+      font-size: 12px;
+      font-weight: 600;
+      margin-top: -6px;
+    }
+
+    .welcome-mode-badge.demo {
+      background-color: #fee2e2;
+      color: #991b1b;
+      border: 1px dashed #fca5a5;
+    }
+
+    .welcome-mode-badge.connected {
+      background-color: #dcfce7;
+      color: #15803d;
+      border: 1px solid #bbf7d0;
+    }
+
+    .welcome-cards {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      width: 100%;
+      margin-top: 10px;
+    }
+
+    .welcome-card {
+      background-color: var(--color-bg-card);
+      border: var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      text-align: left;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: all var(--transition-fast);
+    }
+
+    .welcome-card:hover {
+      border-color: var(--color-accent);
+      background-color: var(--color-accent-light);
+      transform: translateY(-2px);
+      box-shadow: 0 0 15px rgba(212, 175, 55, 0.15);
+    }
+
+    .welcome-card-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--color-primary-dark);
+      margin-bottom: 4px;
+    }
+
+    .welcome-card-desc {
+      font-size: 12px;
+      color: var(--color-text-secondary);
+      line-height: 1.4;
+    }
+
+    /* ── MESSAGE ROW & BUBBLES ───────────────────────────────────────────────── */
+    .message-row {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      opacity: 0;
+    }
+
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(16px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .message-row.user {
+      flex-direction: row-reverse;
+    }
+
+    .avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      color: #ffffff;
+      flex-shrink: 0;
+      background-color: var(--color-accent);
+      box-shadow: 0 4px 10px rgba(212, 175, 55, 0.3);
+    }
+
+    .message-row.user .avatar {
+      background-color: var(--color-primary);
+      box-shadow: 0 4px 10px rgba(26, 26, 46, 0.2);
+    }
+
+    .bubble-wrapper {
+      max-width: 70%;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .message-row.user .bubble-wrapper {
+      align-items: flex-end;
+    }
+
+    .bubble {
+      padding: 12px 16px;
+      font-size: 14px;
+      line-height: 1.6;
+      word-break: break-word;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .bubble.user {
+      background-color: var(--color-primary);
+      color: #ffffff;
+      border-radius: 18px 18px 4px 18px;
+      box-shadow: var(--shadow-button);
+    }
+
+    .bubble.bot {
+      background-color: var(--color-bg-bubble-bot);
+      color: var(--color-text-primary);
+      border-radius: 18px 18px 18px 4px;
+      border: var(--border-light);
+    }
+
+    .bubble.error {
+      background-color: rgba(239, 68, 68, 0.06);
+      border: 1px solid rgba(239, 68, 68, 0.2);
+      color: #ef4444;
+      border-radius: 18px 18px 18px 4px;
+    }
+
+    .message-time {
+      font-size: 10px;
+      color: var(--color-text-muted);
+      padding: 0 4px;
+    }
+
+    /* ── MARKDOWN FORMATTING IN BUBBLES ─────────────────────────────────────── */
+    .bubble p {
+      margin-bottom: 8px;
+    }
+    .bubble p:last-child {
+      margin-bottom: 0;
+    }
+    .bubble strong {
+      font-weight: 600;
+    }
+    .bubble.bot strong {
+      color: var(--color-primary-dark);
+    }
+    .bubble.user strong {
+      color: #ffffff;
+    }
+    .bubble ul, .bubble ol {
+      padding-left: 20px;
+      margin: 8px 0;
+    }
+    .bubble li {
+      margin-bottom: 4px;
+    }
+    .bubble code {
+      background-color: rgba(212, 175, 55, 0.1);
+      padding: 2px 5px;
+      border-radius: 4px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: #b89326;
+    }
+    .bubble.user code {
+      background-color: rgba(255, 255, 255, 0.2);
+      color: #ffffff;
+    }
+    
+    /* Code Blocks */
+    .code-block-container {
+      background-color: #1e293b;
+      border-radius: var(--radius-md);
+      margin: 10px 0;
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid #334155;
+    }
+    
+    .code-block-header {
+      background-color: #0f172a;
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: #94a3b8;
+      font-size: 11px;
+      font-family: var(--font-sans);
+      border-bottom: 1px solid #1e293b;
+      font-weight: 500;
+    }
+    
+    .copy-code-btn {
+      background: transparent;
+      border: none;
+      color: #64748b;
+      cursor: pointer;
+      font-size: 11px;
+      transition: color var(--transition-fast);
+    }
+    .copy-code-btn:hover {
+      color: #f8fafc;
+    }
+    
+    .code-block-container pre {
+      padding: 14px;
+      margin: 0;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+
+    .bubble a {
+      color: var(--color-accent);
+      text-decoration: none;
+      font-weight: 600;
+      transition: color var(--transition-fast);
+    }
+    .bubble a:hover {
+      color: #b89326;
+      text-decoration: underline;
+    }
+    .bubble.user a {
+      color: var(--color-accent-light);
+    }
+    .bubble.user a:hover {
+      color: #ffffff;
+    }
+
+    /* ── TYPING INDICATOR ───────────────────────────────────────────────────── */
+    .typing-indicator {
+      display: flex;
+      gap: 5px;
+      align-items: center;
+      padding: 4px 6px;
+    }
+
+    .typing-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: var(--color-accent);
+    }
+    .typing-dot:nth-child(1) { animation: bounce 1.2s 0.0s infinite; }
+    .typing-dot:nth-child(2) { animation: bounce 1.2s 0.2s infinite; }
+    .typing-dot:nth-child(3) { animation: bounce 1.2s 0.4s infinite; }
+
+    @keyframes bounce {
+      0%, 80%, 100% { transform: scale(0.7); opacity: 0.4; }
+      40% { transform: scale(1.2); opacity: 1; }
+    }
+
+    /* ── INPUT AREA ─────────────────────────────────────────────────────────── */
+    .chat-input-area {
+      padding: 16px 24px;
+      background-color: #ffffff;
+      border-top: var(--border-light);
+    }
+
+    .input-wrapper {
+      display: flex;
+      align-items: flex-end;
+      gap: 12px;
+      background-color: #ffffff;
+      border: 2px solid var(--color-accent);
+      border-radius: var(--radius-lg);
+      padding: 12px 16px;
+      transition: all var(--transition-fast);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .input-wrapper:focus-within {
+      border-color: var(--color-primary);
+      box-shadow: 0 0 15px rgba(2, 132, 199, 0.1);
+    }
+
+    .chat-textarea {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--color-text-primary);
+      font-size: 14px;
+      font-family: var(--font-sans);
+      resize: none;
+      min-height: 24px;
+      max-height: 160px;
+      line-height: 1.5;
+      overflow-y: auto;
+    }
+
+    .chat-textarea::placeholder {
+      color: var(--color-text-muted);
+    }
+
+    .send-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-md);
+      border: none;
+      background-color: var(--color-primary);
+      color: #ffffff;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all var(--transition-fast);
+      box-shadow: var(--shadow-button);
+      flex-shrink: 0;
+    }
+
+    .send-btn:hover:not(:disabled) {
+      background-color: var(--color-primary-dark);
+      transform: scale(1.05);
+      box-shadow: 0 6px 18px rgba(26, 26, 46, 0.25);
+    }
+
+    .send-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .input-hint {
+      font-size: 11px;
+      color: var(--color-text-muted);
+      text-align: center;
+      margin-top: 8px;
+    }
+
+    /* ── SETTINGS MODAL ─────────────────────────────────────────────────────── */
+    .modal-overlay {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background-color: rgba(15, 23, 42, 0.4);
+      backdrop-filter: blur(4px);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      animation: fadeIn var(--transition-fast);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 460px;
+      background-color: #ffffff;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+      animation: scaleIn var(--transition-fast);
+    }
+
+    @keyframes scaleIn {
+      from { transform: scale(0.95); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .modal-header {
+      padding: 20px 24px;
+      border-bottom: var(--border-light);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-header h3 {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--color-primary-dark);
+    }
+
+    .close-modal-btn {
+      background: transparent;
+      border: none;
+      font-size: 18px;
+      color: var(--color-text-secondary);
+      cursor: pointer;
+    }
+
+    .modal-body {
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-group label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--color-text-secondary);
+    }
+
+    .form-input {
+      padding: 10px 14px;
+      border: 1px solid #cbd5e1;
+      border-radius: var(--radius-md);
+      font-size: 14px;
+      outline: none;
+      transition: border-color var(--transition-fast);
+      font-family: var(--font-sans);
+    }
+
+    .form-input:focus {
+      border-color: var(--color-primary);
+    }
+
+    .form-hint {
+      font-size: 11px;
+      color: var(--color-text-muted);
+      line-height: 1.4;
+    }
+
+    .modal-footer {
+      padding: 16px 24px;
+      background-color: #f8fafc;
+      border-top: var(--border-light);
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .btn-secondary {
+      padding: 8px 16px;
+      background-color: transparent;
+      border: var(--border-light);
+      border-radius: var(--radius-md);
+      color: var(--color-text-secondary);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover {
+      background-color: #f1f5f9;
+      color: var(--color-text-primary);
+    }
+
+    .btn-primary {
+      padding: 8px 16px;
+      background-color: var(--color-primary);
+      color: #ffffff;
+      border: none;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--color-primary-dark);
+    }
+
+    /* ── MOBILE RESPONSIVENESS ──────────────────────────────────────────────── */
+    .mobile-overlay {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background-color: rgba(15, 23, 42, 0.2);
+      z-index: 30;
+      display: none;
+    }
+
+    @media (max-width: 768px) {
+      .sidebar {
+        position: fixed;
+        left: 0; top: 0; bottom: 0;
+        transform: translateX(-100%);
+      }
+      .sidebar.open {
+        transform: translateX(0);
+      }
+      .hamburger-btn {
+        display: block;
+      }
+      .mobile-overlay.active {
+        display: block;
+      }
+      .bubble-wrapper {
+        max-width: 85%;
+      }
+      .welcome-cards {
+        grid-template-columns: 1fr;
+      }
+      .chat-header {
+        padding: 0 16px;
+      }
+      .chat-input-area {
+        padding: 12px 16px;
+      }
+    }
+
+    /* ── EUNOIA EVERYTHING ASSISTANT ADDITIONS ───────────────────────────────── */
+    .sidebar-nav {
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      border-bottom: var(--border-light);
+    }
+    .nav-item {
+      width: 100%;
+      padding: 11px 14px;
+      border: none;
+      background: transparent;
+      border-radius: var(--radius-md);
+      color: var(--color-text-secondary);
+      font-size: 13.5px;
+      font-weight: 500;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: all var(--transition-fast);
+    }
+    .nav-item:hover {
+      background-color: var(--color-accent-light);
+      color: var(--color-primary);
+    }
+    .nav-item.active {
+      background-color: var(--color-accent-light);
+      color: var(--color-primary);
+      font-weight: 600;
+      border-left: 3px solid var(--color-accent);
+      border-radius: 0 var(--radius-md) var(--radius-md) 0;
+    }
+    
+    .tab-panel {
+      display: none;
+      flex-direction: column;
+      flex: 1;
+      height: 100%;
+      min-height: 0;
+      overflow-y: auto;
+    }
+    .tab-panel.active-panel {
+      display: flex;
+    }
+    
+    /* Dashboard / Workspace */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .stat-card {
+      background: #ffffff;
+      border: var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+      transition: transform var(--transition-fast);
+    }
+    .stat-card:hover {
+      transform: translateY(-2px);
+    }
+    .stat-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--color-text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .stat-val {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--color-primary);
+      margin: 8px 0 4px;
+    }
+    .stat-desc {
+      font-size: 11px;
+      color: var(--color-text-secondary);
+    }
+    .dashboard-row {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+    @media (max-width: 992px) {
+      .dashboard-row {
+        grid-template-columns: 1fr;
+      }
+    }
+    .dashboard-card {
+      background: #ffffff;
+      border: var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow-sm);
+    }
+    .card-title {
+      font-family: var(--font-serif);
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--color-primary);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    
+    /* Code Sandbox */
+    .sandbox-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      height: 100%;
+      min-height: 0;
+    }
+    @media (max-width: 768px) {
+      .sandbox-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+    .code-editor-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      height: 100%;
+    }
+    .editor-textarea {
+      flex: 1;
+      width: 100%;
+      background: #1e1e2f;
+      color: #fafafa;
+      font-family: var(--font-mono);
+      font-size: 13.5px;
+      padding: 16px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--color-primary);
+      resize: none;
+      line-height: 1.5;
+      outline: none;
+    }
+    .terminal-panel {
+      background: #0b0b14;
+      color: #00ff66;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      padding: 16px;
+      border-radius: var(--radius-md);
+      overflow-y: auto;
+      height: 100%;
+      border: 1px solid #111;
+      white-space: pre-wrap;
+    }
+    .sandbox-btn-bar {
+      display: flex;
+      gap: 10px;
+    }
+    
+    /* Camera vision modal */
+    .cam-overlay {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.7);
+      z-index: 150;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+    .cam-box {
+      background: #ffffff;
+      padding: 24px;
+      border-radius: var(--radius-lg);
+      max-width: 480px;
+      width: 90%;
+      text-align: center;
+    }
+    #cam-stream {
+      width: 100%;
+      border-radius: var(--radius-md);
+      background: #000;
+      margin-bottom: 16px;
+    }
+    
+    /* Attachment Indicators */
+    .attachment-preview-container {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      background: var(--color-accent-light);
+      border-radius: var(--radius-md);
+      margin-bottom: 8px;
+      font-size: 12px;
+      color: var(--color-primary);
+      font-weight: 500;
+      border-left: 3px solid var(--color-accent);
+    }
+    .attachment-badge {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #ffffff;
+      padding: 3px 8px;
+      border-radius: var(--radius-sm);
+      border: var(--border-light);
+    }
+    .clear-attachments {
+      cursor: pointer;
+      color: #ef4444;
+      font-weight: bold;
+      margin-left: 8px;
+    }
+    
+    /* Pulse active mic */
+    .mic-active {
+      background-color: #ef4444 !important;
+      animation: pulse-red 1.5s infinite;
+      color: #ffffff !important;
+    }
+    @keyframes pulse-red {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.08); box-shadow: 0 0 10px rgba(239, 68, 68, 0.6); }
+    }
+    
+    /* Integrations grids */
+    .integration-group {
+      margin-top: 16px;
+    }
+    .integration-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .integration-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      border: var(--border-light);
+      background: #fbfbf9;
+      font-size: 13px;
+    }
+    .integration-item span {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    /* Mini-calendar events list */
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+    .cal-day-header {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--color-text-muted);
+    }
+    .cal-cell {
+      background: #f8fafc;
+      padding: 6px;
+      border-radius: var(--radius-sm);
+      font-size: 11px;
+      min-height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .cal-cell:hover {
+      background: var(--color-accent-light);
+    }
+    .cal-cell.has-event {
+      border: 1px solid var(--color-accent);
+      background: #fffdf5;
+      font-weight: 600;
+      color: var(--color-accent);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-container">
+    
+    <!-- Mobile Overlay -->
+    <div class="mobile-overlay" id="mobile-overlay"></div>
+    
+    <!-- ── SIDEBAR ── -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header" style="gap: 10px;">
+        <svg viewBox="0 0 100 100" width="38" height="38" style="flex-shrink: 0;">
+          <path class="sparkle" d="M 70 12 Q 70 22 80 22 Q 70 22 70 32 Q 70 22 60 22 Q 70 22 70 12 Z" fill="#d4af37"/>
+          <polygon points="50,22 75,42 50,82 25,42" fill="none" stroke="#d4af37" stroke-width="2.5" stroke-linejoin="round"/>
+          <line x1="50" y1="22" x2="50" y2="82" stroke="#d4af37" stroke-width="2"/>
+          <line x1="25" y1="42" x2="75" y2="42" stroke="#d4af37" stroke-width="2"/>
+          <line x1="50" y1="22" x2="36" y2="42" stroke="#d4af37" stroke-width="1.2"/>
+          <line x1="50" y1="22" x2="64" y2="42" stroke="#d4af37" stroke-width="1.2"/>
+          <line x1="36" y1="42" x2="50" y2="82" stroke="#d4af37" stroke-width="1.2"/>
+          <line x1="64" y1="42" x2="50" y2="82" stroke="#d4af37" stroke-width="1.2"/>
+        </svg>
+        <div class="logo-text">
+          <h1 style="font-family: var(--font-serif); letter-spacing: 2px; font-weight: 700; font-size: 15px;">EUNOIA</h1>
+          <small style="font-size: 8px; letter-spacing: 1px; color: var(--color-muted-gold); text-transform: uppercase;">Beautiful Thinking</small>
+        </div>
+      </div>
+      
+      </button>
+      
+      <!-- Sidebar Navigation for Eunoia Everything AI Assistant -->
+      <div class="sidebar-nav">
+        <button class="nav-item active" data-tab="assistant">
+          <span class="nav-icon">💬</span> Assistant
+        </button>
+        <button class="nav-item" data-tab="workspace">
+          <span class="nav-icon">📊</span> Workspace
+        </button>
+        <button class="nav-item" data-tab="sandbox">
+          <span class="nav-icon">💻</span> Code Sandbox
+        </button>
+        <button class="nav-item" data-tab="integrations">
+          <span class="nav-icon">🧠</span> Integrations
+        </button>
+      </div>
+
+      <div class="chat-history-container">
+        <div class="chat-history-title">Recent Chats</div>
+        <div id="history-list">
+          <!-- Dynamically populated -->
+        </div>
+      </div>
+      
+      <div class="sidebar-footer">
+        <button class="settings-btn" id="open-settings-btn">
+          <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 011.37.49l1.296 2.247a1.125 1.125 0 01-.26 1.43l-1.003.828c-.293.241-.438.613-.43.992a7.723 7.723 0 010 .255c-.008.378.137.75.43.992a7.723 7.723 0 010 .255c-.008.378.137.75.43.991l1.004.827c.424.35.534.954.26 1.43l-1.297 2.247a1.125 1.125 0 01-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.57 6.57 0 01-.22.128c-.331.183-.581.495-.644.869l-.213 1.28c-.09.543-.56.941-1.11.941h-2.594c-.55 0-1.02-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 01-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 01-1.369-.49l-1.297-2.247a1.125 1.125 0 01.26-1.43l1.004-.827c.292-.24.437-.613.43-.992a6.932 6.932 0 010-.255c.007-.378-.138-.75-.43-.991l-1.004-.827a1.125 1.125 0 01-.26-1.43l1.297-2.247a1.125 1.125 0 011.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.087.22-.128.332-.183.582-.495.644-.869l.214-1.28z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          API Settings
+        </button>
+      </div>
+    </aside>
+    
+    <!-- ── MAIN AREA ── -->
+    <main class="main-area">
+      
+      <!-- Header -->
+      <header class="chat-header">
+        <div class="header-info">
+          <button class="hamburger-btn" id="hamburger-btn">☰</button>
+          <div class="status-indicator">
+            <div class="status-dot" id="status-dot"></div>
+            <div class="header-title-text">
+              <h2 id="header-bot-name" style="font-family: var(--font-serif); letter-spacing: 1px; font-weight: 600;">EUNOIA</h2>
+              <small id="header-bot-status">Offline · Setup API Key</small>
+            </div>
+          </div>
+        </div>
+        
+        <div class="header-actions" style="display: flex; align-items: center; gap: 12px;">
+          <!-- Custom Theme Toggle Switch -->
+          <div class="theme-toggle-switch-wrapper" id="theme-toggle-btn" title="Toggle Light/Dark Theme">
+            <span class="theme-toggle-label" id="theme-toggle-label">Light</span>
+            <div class="theme-toggle-track">
+              <span id="theme-toggle-icon-left">☀️</span>
+              <span id="theme-toggle-icon-right">🌙</span>
+              <div class="theme-toggle-circle"></div>
+            </div>
+          </div>
+
+          <!-- Language Selector -->
+          <select id="language-select" class="form-input" style="width: auto; padding: 4px 8px; font-size: 11px; background: rgba(255,255,255,0.1); color: white; border: 1px solid rgba(255, 255, 255, 0.3); border-radius: 6px; cursor: pointer; outline: none; font-weight: 500;">
+            <option value="en" style="color: black;">English</option>
+            <option value="hi" style="color: black;">हिन्दी (Hindi)</option>
+            <option value="bn" style="color: black;">বাংলা (Bengali)</option>
+            <option value="ta" style="color: black;">தமிழ் (Tamil)</option>
+            <option value="te" style="color: black;">తెలుగు (Telugu)</option>
+            <option value="es" style="color: black;">Español (Spanish)</option>
+          </select>
+          
+          <button class="action-icon-btn" id="clear-chat-btn" title="Clear current chat">
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+          </button>
+        </div>
+      </header>
+      
+      <!-- Panel: Assistant -->
+      <div id="panel-assistant" class="tab-panel active-panel" style="display: flex; flex-direction: column; flex: 1; min-height: 0;">
+        <div class="message-list" id="message-list">
+          <!-- Will show Welcome screen or Message bubbles -->
+        </div>
+        
+        <div class="chat-input-area">
+          <!-- Attachment Preview -->
+          <div class="attachment-preview-container" id="attachment-preview-container">
+            <span id="attachment-badge-list" style="display: flex; gap: 8px; flex-wrap: wrap;"></span>
+            <span class="clear-attachments" id="clear-attachments-btn">Clear</span>
+          </div>
+
+          <div class="input-wrapper">
+            <button class="action-icon-btn" id="mic-btn" title="Voice Input" style="border: none; background: transparent; color: var(--color-text-secondary); width: 32px; height: 32px; flex-shrink: 0; box-shadow: none; display: flex; align-items: center; justify-content: center; font-size: 16px;">
+              🎤
+            </button>
+            <button class="action-icon-btn" id="cam-btn" title="Webcam Snapshot" style="border: none; background: transparent; color: var(--color-text-secondary); width: 32px; height: 32px; flex-shrink: 0; box-shadow: none; display: flex; align-items: center; justify-content: center; font-size: 16px;">
+              📷
+            </button>
+            <label for="file-upload-input" class="action-icon-btn" title="Upload PDF/Excel/CSV" style="border: none; background: transparent; color: var(--color-text-secondary); width: 32px; height: 32px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: none; margin: 0; font-size: 16px;">
+              📎
+            </label>
+            <input type="file" id="file-upload-input" style="display: none;" accept=".pdf,.xlsx,.xls,.csv,.txt,.json" />
+            
+            <textarea 
+              id="chat-input" 
+              class="chat-textarea" 
+              placeholder="Type a message to chat..." 
+              rows="1"
+            ></textarea>
+            
+            <!-- Web Search Toggle -->
+            <div style="display: flex; align-items: center; gap: 4px; margin-right: 4px; font-size: 11px; font-weight: 500; color: var(--color-text-secondary); flex-shrink: 0;">
+              <input type="checkbox" id="web-search-toggle" style="cursor: pointer;" />
+              <label for="web-search-toggle" style="cursor: pointer; user-select: none;">Search Web</label>
+            </div>
+
+            <button class="send-btn" id="send-btn" disabled title="Send message">
+              <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5"/></svg>
+            </button>
+          </div>
+          <div class="input-hint" id="mode-hint">
+            Offline Demonstration Mode enabled. Configure Gemini API key in settings.
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel: Workspace & Analytics -->
+      <div id="panel-workspace" class="tab-panel" style="padding: 24px; background-color: var(--color-bg-deep);">
+        <div class="card-title">📊 Analytics Dashboard</div>
+        <div class="dashboard-grid">
+          <div class="stat-card">
+            <div class="stat-title">Conversations</div>
+            <div class="stat-val" id="stat-chats-count">1</div>
+            <div class="stat-desc">Active sessions in browser</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-title">Messages Exchanged</div>
+            <div class="stat-val" id="stat-messages-count">0</div>
+            <div class="stat-desc">Total chat history</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-title">Files Analyzed</div>
+            <div class="stat-val" id="stat-files-count">0</div>
+            <div class="stat-desc">PDFs, CSVs, and Excel files</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-title">Saved Memories</div>
+            <div class="stat-val" id="stat-memories-count">0</div>
+            <div class="stat-desc">Long-term context units</div>
+          </div>
+        </div>
+        
+        <div class="dashboard-row">
+          <div class="dashboard-card">
+            <div class="card-title">📈 Analytics Trends</div>
+            <div style="position: relative; height: 300px; width: 100%;">
+              <canvas id="analytics-chart"></canvas>
+            </div>
+          </div>
+          
+          <div class="dashboard-card" style="display: flex; flex-direction: column; gap: 16px;">
+            <div class="card-title">🤖 Active Agents</div>
+            <div class="integration-list">
+              <div class="integration-item">
+                <span>🟢 **Eunoia Core**</span>
+                <span style="color: var(--color-text-muted);">Active</span>
+              </div>
+              <div class="integration-item">
+                <span>🟢 **Data Analyst**</span>
+                <span style="color: var(--color-text-muted);">Active</span>
+              </div>
+              <div class="integration-item">
+                <span>🟢 **Python Sandbox**</span>
+                <span style="color: var(--color-text-muted);">Idle</span>
+              </div>
+              <div class="integration-item">
+                <span>🟢 **Voice Engine**</span>
+                <span style="color: var(--color-text-muted);">Loaded</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel: Code Sandbox -->
+      <div id="panel-sandbox" class="tab-panel" style="padding: 24px; background-color: var(--color-bg-deep); height: 100%;">
+        <div class="card-title" style="margin-bottom: 8px;">
+          <span>💻 Local Python Sandbox (Pyodide)</span>
+          <span id="sandbox-status" style="font-size: 12px; font-weight: normal; color: var(--color-text-muted);">Environment: Ready</span>
+        </div>
+        <p style="font-size: 12px; color: var(--color-text-secondary); margin-bottom: 16px;">
+          Write and run real Python code locally in your browser. All code executes inside a client-side WebAssembly sandbox.
+        </p>
+        
+        <div class="sandbox-layout" style="flex: 1; display: grid; grid-template-rows: auto 1fr; gap: 12px; min-height: 0;">
+          <div class="sandbox-btn-bar" style="margin-bottom: 8px;">
+            <button class="btn-primary" id="run-code-btn" style="padding: 8px 20px;">▶ Run Code</button>
+            <button class="btn-secondary" id="ai-debug-btn" style="padding: 8px 20px; display: none;">🤖 AI Debug</button>
+            <button class="btn-secondary" id="clear-console-btn" style="padding: 8px 12px;">Clear Console</button>
+          </div>
+          
+          <div class="sandbox-editors" style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; min-height: 0;">
+            <div class="code-editor-panel" style="display: flex; flex-direction: column; height: 100%;">
+              <textarea id="sandbox-editor" class="editor-textarea" style="height: 350px;" placeholder="# Write your Python code here...&#10;import math&#10;print('Circle Area:', math.pi * (5 ** 2))"></textarea>
+            </div>
+            <div class="terminal-panel" id="sandbox-terminal" style="height: 350px;">*** EUNOIA PYTHON SHELL ***&#10;Press 'Run Code' to execute.&#10;</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel: Memory & Integrations -->
+      <div id="panel-integrations" class="tab-panel" style="padding: 24px; background-color: var(--color-bg-deep);">
+        <div class="dashboard-row">
+          <!-- Memory DB Card -->
+          <div class="dashboard-card">
+            <div class="card-title">🧠 Long-Term Memory (localStorage)</div>
+            <p style="font-size: 12px; color: var(--color-text-secondary); margin-bottom: 12px;">
+              Information Eunoia learns and saves about you across sessions.
+            </p>
+            <div style="display: flex; gap: 8px; margin-bottom: 16px;">
+              <input type="text" id="memory-key" class="form-input" placeholder="Key (e.g. name)" style="flex: 1;" />
+              <input type="text" id="memory-val" class="form-input" placeholder="Value (e.g. Shais)" style="flex: 2;" />
+              <button class="btn-primary" id="add-memory-btn" style="padding: 8px 16px;">+ Add</button>
+            </div>
+            <div id="memory-list-container" style="max-height: 240px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px;">
+              <!-- Memory items -->
+            </div>
+          </div>
+          
+          <!-- Calendar Integration Card -->
+          <div class="dashboard-card">
+            <div class="card-title">📅 Interactive Calendar</div>
+            <div class="cal-grid" id="calendar-grid">
+              <!-- Calendar days -->
+            </div>
+            <div style="font-size: 12px; border-top: var(--border-light); padding-top: 10px; margin-top: 10px;">
+              <strong>Upcoming Events:</strong>
+              <div id="calendar-events-list" style="margin-top: 6px; display: flex; flex-direction: column; gap: 4px;">
+                <!-- Event items -->
+              </div>
+              <div style="display: flex; gap: 6px; margin-top: 8px;">
+                <input type="text" id="cal-event-text" class="form-input" placeholder="New Event title" style="flex: 1; padding: 4px 8px; font-size: 12px;" />
+                <button class="btn-primary" id="add-cal-event-btn" style="padding: 4px 10px; font-size: 11px;">+ Add Event</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="dashboard-row" style="margin-top: 20px;">
+          <!-- Email Integration Card -->
+          <div class="dashboard-card">
+            <div class="card-title">📧 Sim Inbox (Email API Integration)</div>
+            <div id="email-inbox-list" style="display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px;">
+              <!-- Mock emails -->
+            </div>
+            <div style="border-top: var(--border-light); padding-top: 12px;">
+              <strong>Compose Email Draft:</strong>
+              <div style="display: flex; flex-direction: column; gap: 6px; margin-top: 8px;">
+                <input type="text" id="email-to" class="form-input" placeholder="To:" style="padding: 4px 8px; font-size: 12px;" />
+                <input type="text" id="email-subject" class="form-input" placeholder="Subject:" style="padding: 4px 8px; font-size: 12px;" />
+                <textarea id="email-body" class="form-input" placeholder="Email body..." style="padding: 6px; font-size: 12px; resize: none; height: 60px;"></textarea>
+                <button class="btn-primary" id="send-email-btn" style="padding: 6px 12px; font-size: 12px; align-self: flex-end;">Save & Send Draft</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Cloud folder File list -->
+          <div class="dashboard-card">
+            <div class="card-title">🔌 Cloud Folder Directory</div>
+            <p style="font-size: 12px; color: var(--color-text-secondary); margin-bottom: 12px;">
+              Browse files stored in your local memory drive.
+            </p>
+            <div id="cloud-files-list" style="display: flex; flex-direction: column; gap: 8px;">
+              <!-- Dynamic items -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+    
+  </div>
+
+  <!-- Camera Vision Webcam Snapshot Modal -->
+  <div class="cam-overlay" id="webcam-modal">
+    <div class="cam-box">
+      <div class="card-title" style="margin-bottom: 12px; justify-content: center;">📷 Capture Vision Snapshot</div>
+      <video id="cam-stream" autoplay playsinline style="width: 100%; border-radius: var(--radius-md); background: #000; margin-bottom: 16px;"></video>
+      <div style="display: flex; justify-content: center; gap: 10px;">
+        <button class="btn-primary" id="cam-capture-btn">Snap Photo</button>
+        <button class="btn-secondary" id="cam-cancel-btn">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SETTINGS MODAL ── -->
+  <div class="modal-overlay" id="settings-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>🔑 Gemini API Settings</h3>
+        <button class="close-modal-btn" id="close-settings-btn">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="api-key-input">Google Gemini API Key</label>
+          <input type="password" id="api-key-input" class="form-input" placeholder="AQ..." />
+          <div class="form-hint">
+            Your key starts with <code>AQ.</code> or <code>AIzaSy</code>. It is saved in your local browser and sent directly to Google.
+          </div>
+        </div>
+        
+        <div class="form-group">
+          <label for="model-select">Gemini Model</label>
+          <select id="model-select" class="form-input" style="background-color: white;">
+            <option value="gemini-2.5-flash">gemini-2.5-flash (Recommended - Fast)</option>
+            <option value="gemini-2.5-pro">gemini-2.5-pro (High intelligence)</option>
+            <option value="gemini-3.5-flash">gemini-3.5-flash (Next-gen Fast)</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" id="save-clear-btn">Clear API Key</button>
+        <button class="btn-primary" id="save-settings-btn">Save Settings</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── JAVASCRIPT APPLICATION LOGIC ── -->
+  <script>
+    // Configure Marked.js to target code blocks and add Prism highlighting
+    marked.setOptions({
+      highlight: function(code, lang) {
+        if (Prism.languages[lang]) {
+          return Prism.highlight(code, Prism.languages[lang], lang);
+        }
+        return code;
+      },
+      breaks: true
+    });
+
+    // ── APPLICATION STATE ────────────────────────────────────────────────────
+    let chats = JSON.parse(localStorage.getItem('ocean_chats')) || [];
+    let currentChatId = localStorage.getItem('ocean_current_chat_id') || null;
+    
+    // Pre-populate with the provided Gemini API key as a default value
+    const defaultApiKey = 'AQ.Ab8RN6LYYfODTmbAxRYHhkIgpPLWI1VjxyItjnA6-kwL6CnjQw';
+    let apiKey = localStorage.getItem('ocean_gemini_api_key');
+    if (!apiKey || apiKey !== defaultApiKey) {
+      apiKey = defaultApiKey;
+      localStorage.setItem('ocean_gemini_api_key', defaultApiKey);
+    }
+    let selectedModel = localStorage.getItem('ocean_gemini_model') || 'gemini-2.5-flash';
+
+    // Automatic fallback migration for deprecated models
+    if (selectedModel === 'gemini-1.5-flash' || selectedModel.includes('1.5-flash')) {
+      selectedModel = 'gemini-2.5-flash';
+      localStorage.setItem('ocean_gemini_model', selectedModel);
+    } else if (selectedModel === 'gemini-1.5-pro' || selectedModel.includes('1.5-pro')) {
+      selectedModel = 'gemini-2.5-pro';
+      localStorage.setItem('ocean_gemini_model', selectedModel);
+    }
+
+    // Dark mode state and apply theme logic
+    let darkMode = localStorage.getItem('ocean_dark_mode') === 'true' || 
+                   (localStorage.getItem('ocean_dark_mode') === null && window.matchMedia('(prefers-color-scheme: dark)').matches);
+
+    function applyTheme() {
+      const labelEl = document.getElementById('theme-toggle-label');
+      const leftIconEl = document.getElementById('theme-toggle-icon-left');
+      const rightIconEl = document.getElementById('theme-toggle-icon-right');
+      
+      if (darkMode) {
+        document.body.classList.add('dark-theme');
+        if (labelEl) labelEl.innerText = 'Dark';
+        if (leftIconEl) leftIconEl.innerText = '🌙';
+        if (rightIconEl) rightIconEl.innerText = '☀️';
+      } else {
+        document.body.classList.remove('dark-theme');
+        if (labelEl) labelEl.innerText = 'Light';
+        if (leftIconEl) leftIconEl.innerText = '☀️';
+        if (rightIconEl) rightIconEl.innerText = '🌙';
+      }
+    }
+
+    // Smart Local Responder responses based on keywords (for offline/no key)
+    function generateLocalResponse(userMessage) {
+      const msg = userMessage.toLowerCase().trim();
+
+      // Greetings
+      if (msg.match(/\b(hello|hi|hey|greetings|good morning|good afternoon)\b/)) {
+        return "Hello! I am Eunoia, your premium assistant. How can I help you today? ✨";
+      }
+
+      // Code blocks
+      if (msg.includes("code") || msg.includes("program") || msg.includes("javascript") || msg.includes("html") || msg.includes("css") || msg.includes("function")) {
+        return "Certainly! Here is an example showcasing clean CSS variables and a script helper representing our current setup:\n\n```javascript\n// Dynamic theme toggle logic\nfunction applyCustomTheme(primaryColor, accentColor) {\n  document.documentElement.style.setProperty('--color-primary', primaryColor);\n  document.documentElement.style.setProperty('--color-accent', accentColor);\n  console.log('Premium palette applied successfully!');\n}\n\n// Trigger Eunoia Theme\napplyCustomTheme('#1a1a2e', '#d4af37');\n```";
+      }
+
+      // Tables
+      if (msg.includes("table") || msg.includes("data") || msg.includes("color") || msg.includes("scheme") || msg.includes("palette")) {
+        return "Here is a clean markdown table showing the specifications of our **Eunoia** color scheme:\n\n| UI Element | Hex Color | Role / Location |\n| :--- | :--- | :--- |\n| **Primary Navy** | `#1a1a2e` | Main brand color, headers, user bubbles, buttons |\n| **Accent Gold** | `#d4af37` | Gold accents, diamond logo, bot avatars, scrollbars |\n| **Cream Background** | `#f8f6f1` | Premium backdrop and light hover backgrounds |\n| **Bot bubble** | `#f1efe9` | Soft cream-gray backdrop for assistant responses |\n| **User bubble** | `#1a1a2e` | Solid Eunoia Navy bubble with white text |\n| **Deep Background** | `#faf9f6` | Very light cream base page backdrop |";
+      }
+
+      // Lists
+      if (msg.includes("list") || msg.includes("feature") || msg.includes("help") || msg.includes("can you do")) {
+        return "I am a fully offline mockup client demonstrating a premium messaging design. Here are the core features implemented:\n\n1. **Eunoia Navy & Gold Styling**: Consistent application of `#1a1a2e` and `#d4af37` across headers, messages, buttons, and accents.\n2. **Custom Animations**: Smooth spring-like entering animations for bubbles.\n3. **Markdown Rendering**: Interactive headers, tables, bold text, links, and code highlights.\n4. **Prism Code Blocks**: Dedicated code container headings with functional 'Copy Code' buttons.\n5. **Chat Sessions**: Ability to create, switch, and delete chats using your browser's local memory.";
+      }
+
+      // ER Diagram or SQL
+      if (msg.includes("diagram") || msg.includes("sql") || msg.includes("database") || msg.includes("er")) {
+        return "This frontend mockup is built to display SQL structures and database elements nicely. Here is a SQL query displaying customer orders:\n\n```sql\nSELECT o.order_id, c.first_name, o.total_amount, o.order_date\nFROM orders o\nJOIN customers c ON o.customer_id = c.customer_id\nWHERE o.status = 'completed'\nORDER BY o.total_amount DESC\nLIMIT 5;\n```";
+      }
+
+      // Default fallback
+      return `You said: *"${userMessage}"*\n\nThat's a great input! Since this is a fully offline chatbot mockup, I am generating simulated responses locally. In a live environment, this gorgeous interface can be bound to any local LLM, custom backend route, or AI API.\n\nTry asking me for a **"table"**, a **"code example"**, or a **"list of features"** to see markdown components in action!`;
+    }
+
+    // ── DOM ELEMENTS ─────────────────────────────────────────────────────────
+    const sidebar = document.getElementById('sidebar');
+    const mobileOverlay = document.getElementById('mobile-overlay');
+    const hamburgerBtn = document.getElementById('hamburger-btn');
+    const newChatBtn = document.getElementById('new-chat-btn');
+    const historyList = document.getElementById('history-list');
+    const openSettingsBtn = document.getElementById('open-settings-btn');
+    const clearChatBtn = document.getElementById('clear-chat-btn');
+    const messageList = document.getElementById('message-list');
+    const chatInput = document.getElementById('chat-input');
+    const sendBtn = document.getElementById('send-btn');
+    const modeHint = document.getElementById('mode-hint');
+    const statusDot = document.getElementById('status-dot');
+    const headerBotStatus = document.getElementById('header-bot-status');
+
+    // Settings Modal
+    const settingsModal = document.getElementById('settings-modal');
+    const closeSettingsBtn = document.getElementById('close-settings-btn');
+    const apiKeyInput = document.getElementById('api-key-input');
+    const modelSelect = document.getElementById('model-select');
+    const saveSettingsBtn = document.getElementById('save-settings-btn');
+    const saveClearBtn = document.getElementById('save-clear-btn');
+
+    // Eunoia Everything AI Assistant DOM elements
+    const micBtn = document.getElementById('mic-btn');
+    const camBtn = document.getElementById('cam-btn');
+    const camModal = document.getElementById('webcam-modal');
+    const camStream = document.getElementById('cam-stream');
+    const camCaptureBtn = document.getElementById('cam-capture-btn');
+    const camCancelBtn = document.getElementById('cam-cancel-btn');
+    const fileInput = document.getElementById('file-upload-input');
+    const attachmentPreview = document.getElementById('attachment-preview-container');
+    const attachmentBadgeList = document.getElementById('attachment-badge-list');
+    const clearAttachmentsBtn = document.getElementById('clear-attachments-btn');
+    const webSearchToggle = document.getElementById('web-search-toggle');
+    const languageSelect = document.getElementById('language-select');
+    
+    // Code Sandbox DOM
+    const runCodeBtn = document.getElementById('run-code-btn');
+    const aiDebugBtn = document.getElementById('ai-debug-btn');
+    const clearConsoleBtn = document.getElementById('clear-console-btn');
+    const sandboxEditor = document.getElementById('sandbox-editor');
+    const sandboxTerminal = document.getElementById('sandbox-terminal');
+    const sandboxStatus = document.getElementById('sandbox-status');
+
+    // ── EUNOIA WORKSPACE LOGIC ───────────────────────────────────────────────
+    let currentAttachments = [];
+
+    // Tab Navigation switching
+    const navItems = document.querySelectorAll('.nav-item');
+    const tabPanels = document.querySelectorAll('.tab-panel');
+    
+    navItems.forEach(item => {
+      item.addEventListener('click', () => {
+        const tabId = item.dataset.tab;
+        
+        navItems.forEach(nav => nav.classList.remove('active'));
+        item.classList.add('active');
+        
+        tabPanels.forEach(panel => {
+          if (panel.id === `panel-${tabId}`) {
+            panel.classList.add('active-panel');
+          } else {
+            panel.classList.remove('active-panel');
+          }
+        });
+        
+        if (tabId === 'workspace') {
+          loadWorkspaceDashboard();
+        } else if (tabId === 'integrations') {
+          loadIntegrationsDashboard();
+        }
+      });
+    });
+
+    // ── VOICE SPEECH LOGIC (STT / TTS) ───────────────────────────────────────
+    let recognition = null;
+    let isDictating = false;
+    
+    function initSpeechRecognition() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) return;
+      
+      recognition = new SpeechRecognition();
+      recognition.continuous = false;
+      recognition.interimResults = false;
+      
+      recognition.onstart = () => {
+        isDictating = true;
+        micBtn.classList.add('mic-active');
+        micBtn.innerHTML = '🔴';
+      };
+      recognition.onerror = () => stopDictation();
+      recognition.onend = () => stopDictation();
+      recognition.onresult = (event) => {
+        const transcript = event.results[0][0].transcript;
+        chatInput.value = (chatInput.value + ' ' + transcript).trim();
+        chatInput.dispatchEvent(new Event('input'));
+      };
+    }
+    
+    function startDictation() {
+      if (!recognition) initSpeechRecognition();
+      if (recognition) {
+        recognition.lang = languageSelect ? languageSelect.value : 'en';
+        recognition.start();
+      }
+    }
+    
+    function stopDictation() {
+      isDictating = false;
+      if (recognition) recognition.stop();
+      micBtn.classList.remove('mic-active');
+      micBtn.innerHTML = '🎤';
+    }
+    
+    micBtn.addEventListener('click', () => {
+      if (isDictating) stopDictation();
+      else startDictation();
+    });
+
+    let activeUtterance = null;
+    window.speakText = function(button) {
+      const bubble = button.closest('.bubble-wrapper').querySelector('.bubble');
+      const text = bubble.innerText || bubble.textContent;
+      
+      if (window.speechSynthesis.speaking) {
+        window.speechSynthesis.cancel();
+        if (activeUtterance && activeUtterance.text === text) {
+          button.innerText = '🔊 Speak';
+          activeUtterance = null;
+          return;
+        }
+      }
+      
+      document.querySelectorAll('.speak-btn').forEach(btn => btn.innerText = '🔊 Speak');
+      
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = languageSelect ? languageSelect.value : 'en';
+      utterance.onend = () => {
+        button.innerText = '🔊 Speak';
+        activeUtterance = null;
+      };
+      utterance.onerror = () => {
+        button.innerText = '🔊 Speak';
+        activeUtterance = null;
+      };
+      
+      button.innerText = '⏹ Stop';
+      activeUtterance = utterance;
+      window.speechSynthesis.speak(utterance);
+    };
+
+    // ── WEBCAM SNAPSHOT LOGIC ───────────────────────────────────────────────
+    let webcamStreamObj = null;
+    
+    camBtn.addEventListener('click', async () => {
+      camModal.style.display = 'flex';
+      try {
+        webcamStreamObj = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' } });
+        camStream.srcObject = webcamStreamObj;
+      } catch (err) {
+        alert('Webcam access was denied or not found.');
+        camModal.style.display = 'none';
+      }
+    });
+    
+    camCancelBtn.addEventListener('click', stopWebcam);
+    
+    function stopWebcam() {
+      if (webcamStreamObj) {
+        webcamStreamObj.getTracks().forEach(track => track.stop());
+      }
+      camStream.srcObject = null;
+      camModal.style.display = 'none';
+    }
+    
+    camCaptureBtn.addEventListener('click', () => {
+      const canvas = document.createElement('canvas');
+      canvas.width = camStream.videoWidth || 640;
+      canvas.height = camStream.videoHeight || 480;
+      canvas.getContext('2d').drawImage(camStream, 0, 0, canvas.width, canvas.height);
+      const dataUrl = canvas.toDataURL('image/jpeg');
+      
+      addAttachment({
+        id: 'cam_' + Date.now(),
+        type: 'image',
+        name: 'Snapshot_' + new Date().toLocaleTimeString().replace(/[: ]/g, '') + '.jpg',
+        mimeType: 'image/jpeg',
+        base64Data: dataUrl.split(',')[1],
+        previewUrl: dataUrl
+      });
+      stopWebcam();
+    });
+
+    // ── FILE UPLOADS PARSING (PDF, EXCEL, CSV, TXT) ──────────────────────────
+    // Load workers
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.worker.min.js';
+    
+    fileInput.addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      
+      const reader = new FileReader();
+      
+      if (file.name.endsWith('.pdf')) {
+        reader.onload = async () => {
+          try {
+            const typedarray = new Uint8Array(reader.result);
+            const pdf = await pdfjsLib.getDocument(typedarray).promise;
+            let fullText = '';
+            for (let i = 1; i <= pdf.numPages; i++) {
+              const page = await pdf.getPage(i);
+              const textContent = await page.getTextContent();
+              fullText += textContent.items.map(item => item.str).join(' ') + '\n';
+            }
+            addAttachment({ id: 'file_' + Date.now(), type: 'file', name: file.name, text: fullText });
+          } catch (err) {
+            alert('Failed to parse PDF document.');
+          }
+        };
+        reader.readAsArrayBuffer(file);
+      } 
+      else if (file.name.endsWith('.xlsx') || file.name.endsWith('.xls') || file.name.endsWith('.csv')) {
+        reader.onload = () => {
+          try {
+            const workbook = XLSX.read(new Uint8Array(reader.result), { type: 'array' });
+            let sheetText = '';
+            workbook.SheetNames.forEach(name => {
+              sheetText += `Sheet: ${name}\n` + XLSX.utils.sheet_to_txt(workbook.Sheets[name]) + '\n';
+            });
+            addAttachment({ id: 'file_' + Date.now(), type: 'file', name: file.name, text: sheetText });
+          } catch (err) {
+            alert('Failed to parse Excel sheet.');
+          }
+        };
+        reader.readAsArrayBuffer(file);
+      } 
+      else {
+        reader.onload = () => {
+          addAttachment({ id: 'file_' + Date.now(), type: 'file', name: file.name, text: reader.result });
+        };
+        reader.readAsText(file);
+      }
+      fileInput.value = '';
+    });
+    
+    function addAttachment(att) {
+      currentAttachments.push(att);
+      renderAttachmentsPreview();
+      
+      let count = parseInt(localStorage.getItem('eunoia_files_count') || '0');
+      localStorage.setItem('eunoia_files_count', count + 1);
+    }
+    
+    function renderAttachmentsPreview() {
+      if (currentAttachments.length === 0) {
+        attachmentPreview.style.display = 'none';
+        return;
+      }
+      attachmentBadgeList.innerHTML = '';
+      currentAttachments.forEach(att => {
+        const badge = document.createElement('div');
+        badge.className = 'attachment-badge';
+        badge.innerHTML = `
+          <span>${att.type === 'image' ? '🖼️' : '📄'} ${att.name}</span>
+          <span style="color:#ef4444; font-weight:bold; cursor:pointer;" onclick="removeAttachment('${att.id}')">✕</span>
+        `;
+        attachmentBadgeList.appendChild(badge);
+      });
+      attachmentPreview.style.display = 'flex';
+    }
+    
+    window.removeAttachment = function(id) {
+      currentAttachments = currentAttachments.filter(att => att.id !== id);
+      renderAttachmentsPreview();
+    };
+    
+    clearAttachmentsBtn.addEventListener('click', () => {
+      currentAttachments = [];
+      renderAttachmentsPreview();
+    });
+
+    // ── LOCAL PYODIDE PYTHON COMPILER ─────────────────────────────────────────
+    let pyodideInstance = null;
+    
+    function appendConsole(text) {
+      sandboxTerminal.innerText += text + '\n';
+      sandboxTerminal.scrollTop = sandboxTerminal.scrollHeight;
+    }
+    
+    clearConsoleBtn.addEventListener('click', () => {
+      sandboxTerminal.innerText = '*** EUNOIA PYTHON SHELL ***\n';
+    });
+    
+    runCodeBtn.addEventListener('click', async () => {
+      const code = sandboxEditor.value;
+      if (!code.trim()) return;
+      
+      sandboxStatus.innerText = 'Environment: Executing...';
+      aiDebugBtn.style.display = 'none';
+      
+      if (!pyodideInstance) {
+        appendConsole('[System] Downloading and loading Python interpreter (Pyodide WebAssembly)...');
+        try {
+          pyodideInstance = await loadPyodide({
+            stdout: (text) => appendConsole(text),
+            stderr: (text) => appendConsole('[Error] ' + text)
+          });
+          appendConsole('[System] Python Environment loaded successfully!\n');
+        } catch (err) {
+          appendConsole('[System Error] Failed to load Pyodide: ' + err.message);
+          sandboxStatus.innerText = 'Environment: Error loading';
+          return;
+        }
+      }
+      
+      sandboxStatus.innerText = 'Environment: Running';
+      appendConsole('>>> RUNNING SCRIPT >>>');
+      
+      try {
+        let result = await pyodideInstance.runPythonAsync(code);
+        if (result !== undefined) {
+          appendConsole('=> ' + result);
+        }
+        sandboxStatus.innerText = 'Environment: Finished successfully';
+      } catch (err) {
+        appendConsole('[Python Traceback Error]\n' + err.message);
+        sandboxStatus.innerText = 'Environment: Errored out';
+        aiDebugBtn.style.display = 'block';
+      }
+    });
+    
+    aiDebugBtn.addEventListener('click', () => {
+      const code = sandboxEditor.value;
+      const errors = sandboxTerminal.innerText;
+      
+      document.querySelector('.nav-item[data-tab="assistant"]').click();
+      
+      const debugPrompt = `I ran this Python code in the sandbox:\n\n\`\`\`python\n${code}\n\`\`\`\n\nAnd got this traceback error:\n\n\`\`\`\n${errors}\n\`\`\`\n\nPlease help me debug and fix this code. Explain the error simply.`;
+      chatInput.value = debugPrompt;
+      chatInput.dispatchEvent(new Event('input'));
+      submitMessage();
+    });
+
+    // ── LONG TERM MEMORY SYSTEM ──────────────────────────────────────────────
+    const memoryKeyInput = document.getElementById('memory-key');
+    const memoryValInput = document.getElementById('memory-val');
+    const addMemoryBtn = document.getElementById('add-memory-btn');
+    const memoryListContainer = document.getElementById('memory-list-container');
+    
+    function loadMemories() {
+      const memories = JSON.parse(localStorage.getItem('eunoia_memories')) || {};
+      memoryListContainer.innerHTML = '';
+      const keys = Object.keys(memories);
+      document.getElementById('stat-memories-count').innerText = keys.length;
+      
+      if (keys.length === 0) {
+        memoryListContainer.innerHTML = '<div style="font-size:12px; color:var(--color-text-muted); text-align:center;">No long-term memories saved yet</div>';
+        return;
+      }
+      keys.forEach(k => {
+        const row = document.createElement('div');
+        row.className = 'integration-item';
+        row.innerHTML = `
+          <span>🧠 <strong>${escapeHTML(k)}</strong>: ${escapeHTML(memories[k])}</span>
+          <span style="color:#ef4444; cursor:pointer;" onclick="deleteMemory('${escapeHTML(k)}')">Delete</span>
+        `;
+        memoryListContainer.appendChild(row);
+      });
+    }
+    
+    addMemoryBtn.addEventListener('click', () => {
+      const k = memoryKeyInput.value.trim();
+      const v = memoryValInput.value.trim();
+      if (!k || !v) return;
+      
+      const memories = JSON.parse(localStorage.getItem('eunoia_memories')) || {};
+      memories[k] = v;
+      localStorage.setItem('eunoia_memories', JSON.stringify(memories));
+      memoryKeyInput.value = '';
+      memoryValInput.value = '';
+      loadMemories();
+    });
+    
+    window.deleteMemory = function(k) {
+      const memories = JSON.parse(localStorage.getItem('eunoia_memories')) || {};
+      delete memories[k];
+      localStorage.setItem('eunoia_memories', JSON.stringify(memories));
+      loadMemories();
+    };
+    
+    function extractMemoriesFromReply(replyText) {
+      try {
+        const memRegex = /\{"memory":\s*\{"([^"]+)":\s*"([^"]+)"\}\}/g;
+        let match;
+        const memories = JSON.parse(localStorage.getItem('eunoia_memories')) || {};
+        let updated = false;
+        while ((match = memRegex.exec(replyText)) !== null) {
+          memories[match[1]] = match[2];
+          updated = true;
+        }
+        if (updated) {
+          localStorage.setItem('eunoia_memories', JSON.stringify(memories));
+          loadMemories();
+        }
+      } catch (e) {}
+    }
+
+    // ── CALENDAR, EMAIL, & CLOUD SIMULATORS ───────────────────────────────────
+    const calendarGrid = document.getElementById('calendar-grid');
+    const calendarEventsList = document.getElementById('calendar-events-list');
+    const calEventTextInput = document.getElementById('cal-event-text');
+    const addCalEventBtn = document.getElementById('add-cal-event-btn');
+    
+    let calendarEvents = JSON.parse(localStorage.getItem('eunoia_calendar_events')) || [
+      { date: 15, title: 'Gemini 3.5 Launch Demo' },
+      { date: 22, title: 'Eunoia Design Sync Meeting' }
+    ];
+    
+    function loadCalendar() {
+      localStorage.setItem('eunoia_calendar_events', JSON.stringify(calendarEvents));
+      calendarGrid.innerHTML = '';
+      ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].forEach(d => {
+        const h = document.createElement('div');
+        h.className = 'cal-day-header';
+        h.innerText = d;
+        calendarGrid.appendChild(h);
+      });
+      
+      const empty = document.createElement('div');
+      calendarGrid.appendChild(empty);
+      
+      for (let i = 1; i <= 30; i++) {
+        const cell = document.createElement('div');
+        const hasEvent = calendarEvents.some(e => e.date === i);
+        cell.className = `cal-cell ${hasEvent ? 'has-event' : ''}`;
+        cell.innerText = i;
+        cell.onclick = () => selectCalDay(i);
+        calendarGrid.appendChild(cell);
+      }
+      
+      calendarEventsList.innerHTML = '';
+      calendarEvents.forEach((ev, idx) => {
+        const item = document.createElement('div');
+        item.style.display = 'flex';
+        item.style.justifyContent = 'space-between';
+        item.style.fontSize = '12px';
+        item.style.padding = '4px 0';
+        item.innerHTML = `
+          <span>📅 June ${ev.date}: ${escapeHTML(ev.title)}</span>
+          <span style="color:#ef4444; cursor:pointer;" onclick="deleteCalEvent(${idx})">✕</span>
+        `;
+        calendarEventsList.appendChild(item);
+      });
+    }
+    
+    addCalEventBtn.addEventListener('click', () => {
+      const text = calEventTextInput.value.trim();
+      if (!text) return;
+      calendarEvents.push({ date: 18, title: text });
+      calEventTextInput.value = '';
+      loadCalendar();
+    });
+    
+    window.deleteCalEvent = function(idx) {
+      calendarEvents.splice(idx, 1);
+      loadCalendar();
+    };
+    
+    function selectCalDay(day) {
+      const title = prompt(`Add calendar event for June ${day}, 2026:`);
+      if (title) {
+        calendarEvents.push({ date: day, title: title });
+        loadCalendar();
+      }
+    }
+    
+    const emailInboxList = document.getElementById('email-inbox-list');
+    const emailToInput = document.getElementById('email-to');
+    const emailSubjectInput = document.getElementById('email-subject');
+    const emailBodyInput = document.getElementById('email-body');
+    const sendEmailBtn = document.getElementById('send-email-btn');
+    
+    let mockEmails = JSON.parse(localStorage.getItem('eunoia_emails')) || [
+      { to: 'team@eunoia.ai', subject: 'Project Milestone Reached', body: 'The Everything Assistant prototype builds are working smoothly.' },
+      { to: 'shais@gemini.com', subject: 'Welcome to beautiful thinking', body: 'Congratulations on launching the Eunoia Brand identity guidelines.' }
+    ];
+    
+    function loadEmails() {
+      localStorage.setItem('eunoia_emails', JSON.stringify(mockEmails));
+      emailInboxList.innerHTML = '';
+      mockEmails.forEach((mail, idx) => {
+        const row = document.createElement('div');
+        row.className = 'integration-item';
+        row.style.flexDirection = 'column';
+        row.style.alignItems = 'flex-start';
+        row.innerHTML = `
+          <div style="display:flex; justify-content:space-between; width:100%; font-weight:600;">
+            <span>To: ${escapeHTML(mail.to)}</span>
+            <span style="color:#ef4444; cursor:pointer;" onclick="deleteEmail(${idx})">✕</span>
+          </div>
+          <div style="font-size:12px; margin-top:2px;"><strong>Subj:</strong> ${escapeHTML(mail.subject)}</div>
+          <div style="font-size:11px; color:var(--color-text-secondary); margin-top:4px; max-height:40px; overflow:hidden; text-overflow:ellipsis;">${escapeHTML(mail.body)}</div>
+        `;
+        emailInboxList.appendChild(row);
+      });
+    }
+    
+    sendEmailBtn.addEventListener('click', () => {
+      const to = emailToInput.value.trim();
+      const sub = emailSubjectInput.value.trim();
+      const body = emailBodyInput.value.trim();
+      if (!to || !sub || !body) return;
+      
+      mockEmails.unshift({ to: to, subject: sub, body: body });
+      emailToInput.value = '';
+      emailSubjectInput.value = '';
+      emailBodyInput.value = '';
+      loadEmails();
+    });
+    
+    window.deleteEmail = function(idx) {
+      mockEmails.splice(idx, 1);
+      loadEmails();
+    };
+    
+    const cloudFilesList = document.getElementById('cloud-files-list');
+    function loadCloudDirectory() {
+      const mockFiles = [
+        { name: 'Financials_Q2.xlsx', size: '4.2 MB', type: 'Spreadsheet' },
+        { name: 'Brand_Guidelines.pdf', size: '1.8 MB', type: 'PDF Document' },
+        { name: 'Config_Schema.json', size: '24 KB', type: 'JSON File' }
+      ];
+      cloudFilesList.innerHTML = '';
+      mockFiles.forEach(file => {
+        const row = document.createElement('div');
+        row.className = 'integration-item';
+        row.innerHTML = `
+          <span>📁 <strong>${file.name}</strong> (${file.size})</span>
+          <span style="color:var(--color-text-muted); font-size:11px;">${file.type}</span>
+        `;
+        cloudFilesList.appendChild(row);
+      });
+    }
+    
+    function loadIntegrationsDashboard() {
+      loadCalendar();
+      loadEmails();
+      loadCloudDirectory();
+      loadMemories();
+    }
+
+    // ── AGENT REASONING STREAM & DASHBOARD CHARTS ────────────────────────────
+    function showAgentThinkingStream(agentName, actionText) {
+      const row = document.createElement('div');
+      row.className = 'message-row';
+      row.id = 'agent-thinking-row';
+      row.innerHTML = `
+        <div class="avatar" style="background-color: var(--color-primary); box-shadow:none;">🤖</div>
+        <div class="bubble-wrapper">
+          <div class="bubble bot" style="border:1px dashed var(--color-accent); font-family:var(--font-mono); font-size:12px; color:var(--color-text-secondary); background:transparent;">
+            ⚙️ [<strong>${agentName} Agent</strong>] ${actionText}
+          </div>
+        </div>
+      `;
+      messageList.appendChild(row);
+      scrollToBottom();
+    }
+    
+    function removeAgentThinkingStream() {
+      const row = document.getElementById('agent-thinking-row');
+      if (row) row.remove();
+    }
+
+    let analyticsChart = null;
+    function loadWorkspaceDashboard() {
+      document.getElementById('stat-chats-count').innerText = chats.length;
+      let msgCount = 0;
+      chats.forEach(c => msgCount += c.messages.length);
+      document.getElementById('stat-messages-count').innerText = msgCount;
+      
+      const filesCount = localStorage.getItem('eunoia_files_count') || '3';
+      document.getElementById('stat-files-count').innerText = filesCount;
+      
+      const memories = JSON.parse(localStorage.getItem('eunoia_memories')) || {};
+      document.getElementById('stat-memories-count').innerText = Object.keys(memories).length;
+      
+      const ctx = document.getElementById('analytics-chart').getContext('2d');
+      if (analyticsChart) {
+        analyticsChart.destroy();
+      }
+      
+      analyticsChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
+          datasets: [{
+            label: 'Eunoia AI Interactions',
+            data: [12, 19, 3, 5, 2, 3, msgCount],
+            borderColor: '#d4af37',
+            backgroundColor: 'rgba(212, 175, 55, 0.1)',
+            borderWidth: 2,
+            tension: 0.3,
+            fill: true
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            y: {
+              beginAtZero: true,
+              grid: { color: darkMode ? '#2d2d44' : '#eae6df' },
+              ticks: { color: darkMode ? '#cbd5e1' : '#4a4a5a' }
+            },
+            x: {
+              grid: { display: false },
+              ticks: { color: darkMode ? '#cbd5e1' : '#4a4a5a' }
+            }
+          },
+          plugins: {
+            legend: {
+              labels: { color: darkMode ? '#cbd5e1' : '#4a4a5a' }
+            }
+          }
+        }
+      });
+    }
+
+    // ── INITIALIZATION ───────────────────────────────────────────────────────
+    function init() {
+      // Set initial settings inputs
+      apiKeyInput.value = apiKey;
+      modelSelect.value = selectedModel;
+
+      updateModeText();
+      renderSidebarHistory();
+      
+      if (!currentChatId && chats.length > 0) {
+        currentChatId = chats[0].id;
+      }
+      
+      if (currentChatId) {
+        loadChat(currentChatId);
+      } else {
+        createNewChat();
+      }
+
+      // Initialize integrations and speech recognition on startup
+      loadIntegrationsDashboard();
+      initSpeechRecognition();
+      
+      // Apply correct theme on startup
+      applyTheme();
+    }
+
+    // Update UI status/mode texts
+    function updateModeText() {
+      if (apiKey) {
+        modeHint.innerText = `Connected Mode active. Model: ${selectedModel}.`;
+        statusDot.style.backgroundColor = '#10b981'; // Green
+        statusDot.style.boxShadow = '0 0 6px #10b981';
+        headerBotStatus.innerText = 'Connected · Gemini Live';
+      } else {
+        modeHint.innerText = 'Offline Demonstration Mode enabled. Configure Gemini API key in settings.';
+        statusDot.style.backgroundColor = '#f59e0b'; // Amber Warning
+        statusDot.style.boxShadow = '0 0 6px #f59e0b';
+        headerBotStatus.innerText = 'Demo Mode · Setup Key';
+      }
+    }
+
+    // ── EVENT LISTENERS ──────────────────────────────────────────────────────
+    // Theme Toggle Switch Event Listener
+    const themeToggleBtn = document.getElementById('theme-toggle-btn');
+    if (themeToggleBtn) {
+      themeToggleBtn.addEventListener('click', () => {
+        darkMode = !darkMode;
+        localStorage.setItem('ocean_dark_mode', darkMode);
+        applyTheme();
+      });
+    }
+
+    hamburgerBtn.addEventListener('click', () => {
+      sidebar.classList.add('open');
+      mobileOverlay.classList.add('active');
+    });
+
+    mobileOverlay.addEventListener('click', () => {
+      sidebar.classList.remove('open');
+      mobileOverlay.classList.remove('active');
+    });
+
+    newChatBtn.addEventListener('click', () => {
+      createNewChat();
+      sidebar.classList.remove('open');
+      mobileOverlay.classList.remove('active');
+    });
+
+    openSettingsBtn.addEventListener('click', () => {
+      settingsModal.style.display = 'flex';
+      apiKeyInput.value = apiKey;
+    });
+
+    closeSettingsBtn.addEventListener('click', () => {
+      settingsModal.style.display = 'none';
+    });
+
+    // Close modal on click outside
+    settingsModal.addEventListener('click', (e) => {
+      if (e.target === settingsModal) {
+        settingsModal.style.display = 'none';
+      }
+    });
+
+    saveSettingsBtn.addEventListener('click', () => {
+      apiKey = apiKeyInput.value.trim();
+      selectedModel = modelSelect.value;
+      localStorage.setItem('ocean_gemini_api_key', apiKey);
+      localStorage.setItem('ocean_gemini_model', selectedModel);
+      settingsModal.style.display = 'none';
+      updateModeText();
+    });
+
+    saveClearBtn.addEventListener('click', () => {
+      apiKey = '';
+      apiKeyInput.value = '';
+      localStorage.removeItem('ocean_gemini_api_key');
+      settingsModal.style.display = 'none';
+      updateModeText();
+    });
+
+    clearChatBtn.addEventListener('click', () => {
+      if (currentChatId) {
+        const chat = chats.find(c => c.id === currentChatId);
+        if (chat) {
+          chat.messages = [];
+          saveToLocalStorage();
+          loadChat(currentChatId);
+        }
+      }
+    });
+
+    chatInput.addEventListener('input', () => {
+      // Auto-resize
+      chatInput.style.height = 'auto';
+      chatInput.style.height = `${Math.min(chatInput.scrollHeight, 160)}px`;
+      
+      // Enable/Disable send
+      sendBtn.disabled = !chatInput.value.trim();
+    });
+
+    chatInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        submitMessage();
+      }
+    });
+
+    sendBtn.addEventListener('click', submitMessage);
+
+    // ── CHAT HISTORY LOGIC ───────────────────────────────────────────────────
+    function createNewChat() {
+      const id = 'chat_' + Date.now();
+      const newChat = {
+        id: id,
+        title: 'New Chat Session',
+        messages: []
+      };
+      chats.unshift(newChat);
+      currentChatId = id;
+      saveToLocalStorage();
+      renderSidebarHistory();
+      loadChat(id);
+    }
+
+    function loadChat(id) {
+      currentChatId = id;
+      localStorage.setItem('ocean_current_chat_id', id);
+      
+      // Mark active in sidebar
+      const items = document.querySelectorAll('.history-item');
+      items.forEach(item => {
+        if (item.dataset.id === id) {
+          item.classList.add('active');
+        } else {
+          item.classList.remove('active');
+        }
+      });
+
+      const chat = chats.find(c => c.id === id);
+      if (!chat || chat.messages.length === 0) {
+        renderWelcomeScreen();
+      } else {
+        renderMessages(chat.messages);
+      }
+    }
+
+    function deleteChat(id, event) {
+      event.stopPropagation();
+      chats = chats.filter(c => c.id !== id);
+      
+      if (currentChatId === id) {
+        currentChatId = chats.length > 0 ? chats[0].id : null;
+      }
+      
+      saveToLocalStorage();
+      renderSidebarHistory();
+      
+      if (currentChatId) {
+        loadChat(currentChatId);
+      } else {
+        createNewChat();
+      }
+    }
+
+    function renderSidebarHistory() {
+      historyList.innerHTML = '';
+      if (chats.length === 0) {
+        historyList.innerHTML = '<div style="padding: 10px; color: var(--color-text-muted); font-size: 12px;">No chats yet</div>';
+        return;
+      }
+
+      chats.forEach(chat => {
+        const item = document.createElement('button');
+        item.className = `history-item ${chat.id === currentChatId ? 'active' : ''}`;
+        item.dataset.id = chat.id;
+        item.onclick = () => loadChat(chat.id);
+        
+        // Chat SVG Icon
+        item.innerHTML = `
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7.5 8.25h9m-9 3H12m-9.75 1.51c0 1.6 1.123 2.994 2.707 3.227 1.129.166 2.27.293 3.423.379.35.026.67.21.865.501L12 21l2.755-4.133a1.14 1.14 0 01.865-.501 48.172 48.172 0 003.423-.379c1.584-.233 2.707-1.626 2.707-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0012 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v6.018z"/></svg>
+          <span class="chat-title">${chat.title}</span>
+          <button class="delete-history-btn" title="Delete chat">✕</button>
+        `;
+
+        // Handle delete button click
+        const deleteBtn = item.querySelector('.delete-history-btn');
+        deleteBtn.addEventListener('click', (e) => deleteChat(chat.id, e));
+
+        historyList.appendChild(item);
+      });
+    }
+
+    function saveToLocalStorage() {
+      localStorage.setItem('ocean_chats', JSON.stringify(chats));
+      if (currentChatId) {
+        localStorage.setItem('ocean_current_chat_id', currentChatId);
+      }
+    }
+
+    // ── MESSAGE RENDERING ────────────────────────────────────────────────────
+    function renderWelcomeScreen() {
+      messageList.innerHTML = `
+        <div class="welcome-screen">
+          <div class="welcome-logo-container" style="display: flex; flex-direction: column; align-items: center; text-align: center; margin-bottom: 12px;">
+            <svg class="logo-icon-svg" viewBox="0 0 100 100" width="70" height="70">
+              <path class="sparkle" d="M 70 12 Q 70 22 80 22 Q 70 22 70 32 Q 70 22 60 22 Q 70 22 70 12 Z" fill="#d4af37"/>
+              <polygon points="50,22 75,42 50,82 25,42" fill="none" stroke="#d4af37" stroke-width="2.5" stroke-linejoin="round"/>
+              <line x1="50" y1="22" x2="50" y2="82" stroke="#d4af37" stroke-width="2"/>
+              <line x1="25" y1="42" x2="75" y2="42" stroke="#d4af37" stroke-width="2"/>
+              <line x1="50" y1="22" x2="36" y2="42" stroke="#d4af37" stroke-width="1.2"/>
+              <line x1="50" y1="22" x2="64" y2="42" stroke="#d4af37" stroke-width="1.2"/>
+              <line x1="36" y1="42" x2="50" y2="82" stroke="#d4af37" stroke-width="1.2"/>
+              <line x1="64" y1="42" x2="50" y2="82" stroke="#d4af37" stroke-width="1.2"/>
+            </svg>
+            <h1 style="font-family: var(--font-serif); font-size: 38px; font-weight: 700; letter-spacing: 6px; color: var(--color-text-primary); margin-top: 18px; text-transform: uppercase;">EUNOIA</h1>
+            <div style="width: 50px; height: 2px; background-color: var(--color-gold); margin: 12px 0;"></div>
+            <p style="font-family: var(--font-sans); font-size: 9px; font-weight: 500; letter-spacing: 5px; color: var(--color-muted-gold); text-transform: uppercase;">beautiful thinking</p>
+          </div>
+          <p style="font-size: 14px; color: var(--color-text-secondary); line-height: 1.6; max-width: 520px; margin-top: -8px;">
+            Welcome to Eunoia. Chat with your personal Gemini Assistant. Runs locally in your browser and connects directly to the Google Gemini API.
+          </p>
+          <span class="welcome-mode-badge ${apiKey ? 'connected' : 'demo'}">
+            ${apiKey ? 'Connected to Gemini Live' : 'Demo Simulation Mode'}
+          </span>
+          <div class="welcome-cards">
+            <div class="welcome-card" onclick="triggerSample('Show me a code block')">
+              <div class="welcome-card-title">💡 JavaScript code example</div>
+              <div class="welcome-card-desc">Ask for a code example to test the dark syntax highlighter blocks.</div>
+            </div>
+            <div class="welcome-card" onclick="triggerSample('Give me a table of colors')">
+              <div class="welcome-card-title">📊 Markdown table</div>
+              <div class="welcome-card-desc">See headings, strong texts, lists, and tables rendered cleanly.</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function triggerSample(text) {
+      chatInput.value = text;
+      chatInput.dispatchEvent(new Event('input'));
+      submitMessage();
+    }
+
+    // Render all messages
+    function renderMessages(messages) {
+      messageList.innerHTML = '';
+      messages.forEach(msg => {
+        appendMessageUI(msg.role, msg.content, msg.id, false);
+      });
+      scrollToBottom();
+    }
+
+    function appendMessageUI(role, content, id = Date.now(), animate = true) {
+      const isUser = role === 'user';
+      const row = document.createElement('div');
+      row.className = `message-row ${isUser ? 'user' : ''}`;
+      row.dataset.id = id;
+      if (!animate) {
+        row.style.opacity = '1';
+        row.style.transform = 'none';
+        row.style.animation = 'none';
+      }
+
+      const avatar = isUser ? '👤' : '🤖';
+      
+      // Parse markdown content client-side
+      let formattedContent = content;
+      if (!isUser) {
+        // Parse markdown with marked.js
+        formattedContent = marked.parse(content);
+        
+        // Wrap custom code tags in our header container for a premium code block look
+        const tempDiv = document.createElement('div');
+        tempDiv.innerHTML = formattedContent;
+        
+        const preBlocks = tempDiv.querySelectorAll('pre');
+        preBlocks.forEach(pre => {
+          const codeEl = pre.querySelector('code');
+          let lang = 'code';
+          if (codeEl) {
+            const classes = codeEl.className.split(' ');
+            const langClass = classes.find(c => c.startsWith('language-'));
+            if (langClass) {
+              lang = langClass.replace('language-', '');
+            }
+          }
+          
+          const codeWrapper = document.createElement('div');
+          codeWrapper.className = 'code-block-container';
+          codeWrapper.innerHTML = `
+            <div class="code-block-header">
+              <span>${lang.toUpperCase()}</span>
+              <button class="copy-code-btn" onclick="copyCode(this)">Copy</button>
+            </div>
+          `;
+          
+          const clonePre = pre.cloneNode(true);
+          codeWrapper.appendChild(clonePre);
+          pre.replaceWith(codeWrapper);
+        });
+        
+        formattedContent = tempDiv.innerHTML;
+      } else {
+        // Escape HTML for user input to prevent XSS
+        formattedContent = escapeHTML(content).replace(/\n/g, '<br>');
+      }
+
+      row.innerHTML = `
+        <div class="avatar">${avatar}</div>
+        <div class="bubble-wrapper">
+          <div class="bubble ${isUser ? 'user' : 'bot'}">${formattedContent}</div>
+          <span class="message-time">${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+        </div>
+      `;
+
+      messageList.appendChild(row);
+      
+      // Highlight new code blocks
+      if (!isUser) {
+        Prism.highlightAllUnder(row);
+      }
+    }
+
+    function escapeHTML(str) {
+      return str.replace(/[&<>'"]/g, 
+        tag => ({
+          '&': '&amp;',
+          '<': '&lt;',
+          '>': '&gt;',
+          "'": '&#39;',
+          '"': '&quot;'
+        }[tag] || tag)
+      );
+    }
+
+    function scrollToBottom() {
+      messageList.scrollTop = messageList.scrollHeight;
+    }
+
+    // ── SUBMIT MESSAGE ───────────────────────────────────────────────────────
+    async function submitMessage() {
+      const text = chatInput.value.trim();
+      if (!text) return;
+
+      const chat = chats.find(c => c.id === currentChatId);
+      if (!chat) return;
+
+      // Update Chat Title on first message
+      if (chat.messages.length === 0) {
+        chat.title = text.length > 24 ? text.substring(0, 24) + '...' : text;
+        renderSidebarHistory();
+      }
+
+      // Add user message
+      const userMsg = { id: Date.now(), role: 'user', content: text };
+      chat.messages.push(userMsg);
+      saveToLocalStorage();
+
+      // Clear input
+      chatInput.value = '';
+      chatInput.style.height = 'auto';
+      sendBtn.disabled = true;
+
+      // Update message list
+      if (chat.messages.length === 1) {
+        messageList.innerHTML = '';
+      }
+      appendMessageUI('user', text);
+      scrollToBottom();
+
+      // Show typing indicator
+      showTypingIndicator();
+
+      try {
+        let replyText = '';
+        if (apiKey) {
+          replyText = await fetchGeminiReply(chat.messages);
+        } else {
+          // Simulated local responder delay
+          await new Promise(resolve => setTimeout(resolve, 1000));
+          replyText = generateLocalResponse(text);
+        }
+
+        // Add assistant message
+        const botMsg = { id: Date.now() + 1, role: 'assistant', content: replyText };
+        chat.messages.push(botMsg);
+        saveToLocalStorage();
+
+        removeTypingIndicator();
+        appendMessageUI('assistant', replyText);
+        scrollToBottom();
+
+      } catch (err) {
+        removeTypingIndicator();
+        appendMessageUI('assistant', `⚠️ **Error calling Gemini API:** ${err.message || err}`, Date.now(), true);
+        const activeBubble = messageList.querySelector(`.message-row[data-id="${Date.now()}"] .bubble`);
+        if (activeBubble) activeBubble.classList.add('error');
+        scrollToBottom();
+      }
+    }
+
+    function showTypingIndicator() {
+      const row = document.createElement('div');
+      row.className = 'message-row';
+      row.id = 'typing-indicator-row';
+      row.innerHTML = `
+        <div class="avatar">🤖</div>
+        <div class="bubble-wrapper">
+          <div class="bubble bot" style="padding: 12px 16px;">
+            <div class="typing-indicator">
+              <span class="typing-dot"></span>
+              <span class="typing-dot"></span>
+              <span class="typing-dot"></span>
+            </div>
+          </div>
+        </div>
+      `;
+      messageList.appendChild(row);
+      scrollToBottom();
+    }
+
+    function removeTypingIndicator() {
+      const indicator = document.getElementById('typing-indicator-row');
+      if (indicator) {
+        indicator.remove();
+      }
+    }
+
+    // ── LIVE GEMINI API FETCH ────────────────────────────────────────────────
+    async function fetchGeminiReply(history) {
+      // Map and merge consecutive messages from the same role to ensure strictly alternating user/model turns
+      const contents = [];
+      for (const m of history) {
+        const role = m.role === 'user' ? 'user' : 'model';
+        if (contents.length > 0 && contents[contents.length - 1].role === role) {
+          contents[contents.length - 1].parts[0].text += "\n" + m.content;
+        } else {
+          contents.push({
+            role: role,
+            parts: [{ text: m.content }]
+          });
+        }
+      }
+
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${selectedModel}:generateContent?key=${apiKey}`;
+
+      const response = await fetch(url, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          contents: contents,
+          systemInstruction: {
+            parts: [
+              { text: "You are Eunoia, a helpful, premium AI assistant. Converse naturally and politely. Answer the user's questions directly in clear text. If the user asks for code, data, tables, or lists, format them beautifully using markdown, but keep simple questions and greetings clean and text-only." }
+            ]
+          },
+          generationConfig: {
+            temperature: 0.7,
+            maxOutputTokens: 2048
+          }
+        })
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        const errMsg = errorData.error?.message || `HTTP ${response.status}`;
+        throw new Error(errMsg);
+      }
+
+      const data = await response.json();
+      if (data.candidates && data.candidates[0]?.content?.parts[0]?.text) {
+        return data.candidates[0].content.parts[0].text;
+      } else {
+        throw new Error("No response generated from Gemini.");
+      }
+    }
+
+    // ── COPY CODE UTILITY ────────────────────────────────────────────────────
+    window.copyCode = function(button) {
+      const container = button.closest('.code-block-container');
+      const code = container.querySelector('pre code').innerText;
+      
+      navigator.clipboard.writeText(code).then(() => {
+        button.innerText = 'Copied!';
+        button.style.color = '#10b981'; // Green
+        setTimeout(() => {
+          button.innerText = 'Copy';
+          button.style.color = '';
+        }, 2000);
+      });
+    };
+
+    // Run init on startup
+    window.onload = init;
+  </script>
+</body>
+</html>

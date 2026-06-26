@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EUNOIA — Brand Identity Guidelines</title>
+  
+  <!-- Premium Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+  <style>
+    /* ── CORE STYLES & VARIABLES ────────────────────────────────────────────── */
+    :root {
+      --color-gold:        #d4af37;
+      --color-navy:        #1a1a2e;
+      --color-cream:       #f8f6f1;
+      --color-muted-gold:  #8a7a6a;
+      
+      --font-serif: Georgia, 'Times New Roman', Times, serif;
+      --font-sans:  'Montserrat', sans-serif;
+      --transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: #faf9f6;
+      color: var(--color-navy);
+      font-family: var(--font-sans);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* Helper container */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 60px 20px;
+    }
+
+    /* ── HERO PRESENTATION (Main Logo Variant 1) ────────────────────────────── */
+    .hero-section {
+      background-color: var(--color-cream);
+      width: 100%;
+      min-height: 70vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 80px 20px;
+      border-bottom: 1px solid #eae6df;
+      position: relative;
+    }
+
+    /* Logo Component Styling */
+    .logo-block {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      transition: var(--transition);
+      cursor: pointer;
+    }
+
+    .logo-block:hover {
+      transform: scale(1.02);
+    }
+
+    .logo-icon-svg {
+      transition: var(--transition);
+    }
+
+    .logo-block:hover .logo-icon-svg {
+      transform: rotate(5deg);
+    }
+
+    .logo-title {
+      font-family: var(--font-serif);
+      font-size: 44px;
+      font-weight: 700;
+      letter-spacing: 6px;
+      color: var(--color-navy);
+      margin-top: 24px;
+      text-transform: uppercase;
+    }
+
+    .logo-divider {
+      width: 50px;
+      height: 2px;
+      background-color: var(--color-gold);
+      margin: 16px 0;
+      transition: var(--transition);
+    }
+
+    .logo-block:hover .logo-divider {
+      width: 80px;
+    }
+
+    .logo-tagline {
+      font-family: var(--font-sans);
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 6px;
+      color: var(--color-muted-gold);
+      text-transform: uppercase;
+    }
+
+    /* Sparkle SVG Animation */
+    @keyframes sparkle-pulse {
+      0%, 100% { opacity: 0.4; transform: scale(0.9) rotate(0deg); }
+      50% { opacity: 1; transform: scale(1.2) rotate(15deg); }
+    }
+    .sparkle {
+      animation: sparkle-pulse 3s ease-in-out infinite;
+      transform-origin: 70px 25px;
+    }
+
+    /* ── SECTION TITLES ─────────────────────────────────────────────────────── */
+    .section-header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    .section-header h2 {
+      font-family: var(--font-serif);
+      font-size: 28px;
+      font-weight: 400;
+      letter-spacing: 4px;
+      color: var(--color-navy);
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .section-header p {
+      font-size: 13px;
+      color: var(--color-muted-gold);
+      letter-spacing: 1px;
+    }
+
+    .divider-line {
+      width: 60px;
+      height: 1px;
+      background-color: #d1c7bd;
+      margin: 20px auto 0;
+    }
+
+    /* ── COLOR SWATCHES ─────────────────────────────────────────────────────── */
+    .swatches-section {
+      margin-bottom: 80px;
+    }
+
+    .swatches-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 20px;
+    }
+
+    .swatch-card {
+      background-color: #ffffff;
+      border: 1px solid #eae8e2;
+      border-radius: var(--radius-md);
+      padding: 16px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.02);
+      transition: var(--transition);
+      cursor: pointer;
+    }
+
+    .swatch-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+    }
+
+    .swatch-color-box {
+      width: 100%;
+      height: 120px;
+      border-radius: var(--radius-sm);
+      margin-bottom: 14px;
+      border: 1px solid rgba(0,0,0,0.04);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .copy-toast {
+      background-color: rgba(26, 26, 46, 0.85);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      opacity: 0;
+      transition: opacity var(--transition-fast);
+      pointer-events: none;
+    }
+
+    .swatch-card:hover .copy-toast {
+      opacity: 0.1; /* subtle hint */
+    }
+
+    .swatch-info h4 {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--color-navy);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 4px;
+    }
+
+    .swatch-info p {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--color-muted-gold);
+    }
+
+    /* Swatch Colors */
+    .color-cream { background-color: var(--color-cream); }
+    .color-navy { background-color: var(--color-navy); }
+    .color-gold { background-color: var(--color-gold); }
+    .color-muted-gold { background-color: var(--color-muted-gold); }
+
+    /* ── LOGO VARIANTS ──────────────────────────────────────────────────────── */
+    .variants-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 30px;
+    }
+
+    .variant-card {
+      border: 1px solid #eae8e2;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.02);
+      transition: var(--transition);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 60px 40px;
+      position: relative;
+      min-height: 320px;
+    }
+
+    .variant-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 30px rgba(0,0,0,0.06);
+    }
+
+    .variant-badge {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: var(--radius-sm);
+      opacity: 0.7;
+    }
+
+    .variant-info-hover {
+      position: absolute;
+      bottom: 20px;
+      font-size: 10px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      opacity: 0;
+      transition: opacity var(--transition);
+    }
+
+    .variant-card:hover .variant-info-hover {
+      opacity: 0.6;
+    }
+
+    /* Variant 1 Styling: Light */
+    .variant-light {
+      background-color: var(--color-cream);
+    }
+    .variant-light .logo-title { color: var(--color-navy); }
+    .variant-light .logo-divider { background-color: var(--color-gold); }
+    .variant-light .logo-tagline { color: var(--color-muted-gold); }
+    .variant-light .variant-badge { background-color: var(--color-navy); color: #ffffff; }
+    .variant-light .variant-info-hover { color: var(--color-navy); }
+
+    /* Variant 2 Styling: Dark */
+    .variant-dark {
+      background-color: var(--color-navy);
+      border-color: #2a2a3e;
+    }
+    .variant-dark .logo-title { color: #ffffff; }
+    .variant-dark .logo-divider { background-color: var(--color-gold); }
+    .variant-dark .logo-tagline { color: var(--color-accent); }
+    .variant-dark .variant-badge { background-color: var(--color-gold); color: var(--color-navy); }
+    .variant-dark .variant-info-hover { color: #ffffff; }
+
+    /* Variant 3 Styling: Gold */
+    .variant-gold {
+      background-color: var(--color-gold);
+      border-color: #cda22b;
+    }
+    .variant-gold .logo-title { color: var(--color-navy); }
+    .variant-gold .logo-divider { background-color: #ffffff; }
+    .variant-gold .logo-tagline { color: var(--color-cream); }
+    .variant-gold .variant-badge { background-color: var(--color-navy); color: #ffffff; }
+    .variant-gold .variant-info-hover { color: var(--color-navy); }
+
+    /* Variant 4 Styling: Minimal */
+    .variant-minimal {
+      background-color: transparent;
+      border: 1px dashed #d1c7bd;
+    }
+    .variant-minimal .logo-title { color: var(--color-navy); }
+    .variant-minimal .logo-divider { background-color: var(--color-gold); }
+    .variant-minimal .logo-tagline { color: var(--color-muted-gold); }
+    .variant-minimal .variant-badge { background-color: #eae8e2; color: var(--color-navy); }
+    .variant-minimal .variant-info-hover { color: var(--color-navy); }
+
+    /* ── FOOTER ─────────────────────────────────────────────────────────────── */
+    footer {
+      text-align: center;
+      padding: 60px 20px;
+      margin-top: 40px;
+      border-top: 1px solid #eae8e2;
+      color: var(--color-muted-gold);
+      font-size: 11px;
+      letter-spacing: 6px;
+      text-transform: uppercase;
+    }
+
+    /* ── RESPONSIVE DESIGN ──────────────────────────────────────────────────── */
+    @media (max-width: 768px) {
+      .variants-grid {
+        grid-template-columns: 1fr;
+      }
+      .logo-title {
+        font-size: 36px;
+      }
+      .hero-section {
+        min-height: 50vh;
+        padding: 60px 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ── 1. HERO MAIN LOGION (Variant 1: Light) ── -->
+  <section class="hero-section">
+    <div class="logo-block">
+      <!-- Diamond Gem SVG Icon -->
+      <svg class="logo-icon-svg" viewBox="0 0 100 100" width="80" height="80">
+        <!-- Shine Sparkle top-right -->
+        <path class="sparkle" d="M 70 12 Q 70 22 80 22 Q 70 22 70 32 Q 70 22 60 22 Q 70 22 70 12 Z" fill="#d4af37"/>
+        <!-- Diamond Shape -->
+        <polygon points="50,22 75,42 50,82 25,42" fill="none" stroke="#d4af37" stroke-width="2.5" stroke-linejoin="round"/>
+        <!-- Facet Lines -->
+        <line x1="50" y1="22" x2="50" y2="82" stroke="#d4af37" stroke-width="2"/>
+        <line x1="25" y1="42" x2="75" y2="42" stroke="#d4af37" stroke-width="2"/>
+        <line x1="50" y1="22" x2="36" y2="42" stroke="#d4af37" stroke-width="1.2"/>
+        <line x1="50" y1="22" x2="64" y2="42" stroke="#d4af37" stroke-width="1.2"/>
+        <line x1="36" y1="42" x2="50" y2="82" stroke="#d4af37" stroke-width="1.2"/>
+        <line x1="64" y1="42" x2="50" y2="82" stroke="#d4af37" stroke-width="1.2"/>
+      </svg>
+      <h1 class="logo-title">EUNOIA</h1>
+      <div class="logo-divider"></div>
+      <p class="logo-tagline">beautiful thinking</p>
+    </div>
+  </section>
+
+  <div class="container">
+    
+    <!-- ── 2. COLOR SWATCHES SECTION ── -->
+    <section class="swatches-section">
+      <div class="section-header">
+        <h2>Brand Color Swatches</h2>
+        <p>Click any card to copy the Hex value</p>
+        <div class="divider-line"></div>
+      </div>
+      
+      <div class="swatches-grid">
+        <!-- Cream Swatch -->
+        <div class="swatch-card" onclick="copyHex(this, '#f8f6f1')">
+          <div class="swatch-color-box color-cream">
+            <span class="copy-toast">Copy Hex</span>
+          </div>
+          <div class="swatch-info">
+            <h4>Cream</h4>
+            <p>#f8f6f1</p>
+          </div>
+        </div>
+
+        <!-- Navy Swatch -->
+        <div class="swatch-card" onclick="copyHex(this, '#1a1a2e')">
+          <div class="swatch-color-box color-navy">
+            <span class="copy-toast">Copy Hex</span>
+          </div>
+          <div class="swatch-info">
+            <h4>Dark Navy</h4>
+            <p>#1a1a2e</p>
+          </div>
+        </div>
+
+        <!-- Gold Swatch -->
+        <div class="swatch-card" onclick="copyHex(this, '#d4af37')">
+          <div class="swatch-color-box color-gold">
+            <span class="copy-toast">Copy Hex</span>
+          </div>
+          <div class="swatch-info">
+            <h4>Gold</h4>
+            <p>#d4af37</p>
+          </div>
+        </div>
+
+        <!-- Muted Gold Swatch -->
+        <div class="swatch-card" onclick="copyHex(this, '#8a7a6a')">
+          <div class="swatch-color-box color-muted-gold">
+            <span class="copy-toast">Copy Hex</span>
+          </div>
+          <div class="swatch-info">
+            <h4>Muted Gold</h4>
+            <p>#8a7a6a</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── 3. LOGO VARIANTS GRID ── -->
+    <section class="variants-section">
+      <div class="section-header">
+        <h2>Logo Variants</h2>
+        <p>Four distinct color contexts for flexible implementation</p>
+        <div class="divider-line"></div>
+      </div>
+
+      <div class="variants-grid">
+        <!-- Variant 1: Light -->
+        <div class="variant-card variant-light">
+          <span class="variant-badge">1. Light</span>
+          
+          <svg viewBox="0 0 100 100" width="60" height="60">
+            <path class="sparkle" d="M 70 12 Q 70 22 80 22 Q 70 22 70 32 Q 70 22 60 22 Q 70 22 70 12 Z" fill="#d4af37"/>
+            <polygon points="50,22 75,42 50,82 25,42" fill="none" stroke="#d4af37" stroke-width="2.5" stroke-linejoin="round"/>
+            <line x1="50" y1="22" x2="50" y2="82" stroke="#d4af37" stroke-width="2"/>
+            <line x1="25" y1="42" x2="75" y2="42" stroke="#d4af37" stroke-width="2"/>
+            <line x1="50" y1="22" x2="36" y2="42" stroke="#d4af37" stroke-width="1.2"/>
+            <line x1="50" y1="22" x2="64" y2="42" stroke="#d4af37" stroke-width="1.2"/>
+          </svg>
+          <h3 class="logo-title" style="font-size: 24px; letter-spacing: 4px; margin-top: 14px;">EUNOIA</h3>
+          <div class="logo-divider" style="margin: 10px 0;"></div>
+          <p class="logo-tagline" style="font-size: 8px; letter-spacing: 4px;">beautiful thinking</p>
+          
+          <span class="variant-info-hover">Default Brand Presentation</span>
+        </div>
+
+        <!-- Variant 2: Dark -->
+        <div class="variant-card variant-dark">
+          <span class="variant-badge">2. Dark</span>
+          
+          <svg viewBox="0 0 100 100" width="60" height="60">
+            <path class="sparkle" d="M 70 12 Q 70 22 80 22 Q 70 22 70 32 Q 70 22 60 22 Q 70 22 70 12 Z" fill="#d4af37"/>
+            <polygon points="50,22 75,42 50,82 25,42" fill="none" stroke="#d4af37" stroke-width="2.5" stroke-linejoin="round"/>
+            <line x1="50" y1="22" x2="50" y2="82" stroke="#d4af37" stroke-width="2"/>
+            <line x1="25" y1="42" x2="75" y2="42" stroke="#d4af37" stroke-width="2"/>
+            <line x1="50" y1="22" x2="36" y2="42" stroke="#d4af37" stroke-width="1.2"/>
+            <line x1="50" y1="22" x2="64" y2="42" stroke="#d4af37" stroke-width="1.2"/>
+          </svg>
+          <h3 class="logo-title" style="font-size: 24px; letter-spacing: 4px; margin-top: 14px;">EUNOIA</h3>
+          <div class="logo-divider" style="margin: 10px 0;"></div>
+          <p class="logo-tagline" style="font-size: 8px; letter-spacing: 4px; color: var(--color-cream);">beautiful thinking</p>
+          
+          <span class="variant-info-hover">Dark Context / Headers</span>
+        </div>
+
+        <!-- Variant 3: Gold -->
+        <div class="variant-card variant-gold">
+          <span class="variant-badge">3. Gold</span>
+          
+          <svg viewBox="0 0 100 100" width="60" height="60">
+            <path class="sparkle" d="M 70 12 Q 70 22 80 22 Q 70 22 70 32 Q 70 22 60 22 Q 70 22 70 12 Z" fill="#ffffff"/>
+            <polygon points="50,22 75,42 50,82 25,42" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linejoin="round"/>
+            <line x1="50" y1="22" x2="50" y2="82" stroke="#ffffff" stroke-width="2"/>
+            <line x1="25" y1="42" x2="75" y2="42" stroke="#ffffff" stroke-width="2"/>
+            <line x1="50" y1="22" x2="36" y2="42" stroke="#ffffff" stroke-width="1.2"/>
+            <line x1="50" y1="22" x2="64" y2="42" stroke="#ffffff" stroke-width="1.2"/>
+          </svg>
+          <h3 class="logo-title" style="font-size: 24px; letter-spacing: 4px; margin-top: 14px;">EUNOIA</h3>
+          <div class="logo-divider" style="margin: 10px 0;"></div>
+          <p class="logo-tagline" style="font-size: 8px; letter-spacing: 4px;">beautiful thinking</p>
+          
+          <span class="variant-info-hover">Premium / Special Occasions</span>
+        </div>
+
+        <!-- Variant 4: Minimal -->
+        <div class="variant-card variant-minimal">
+          <span class="variant-badge">4. Minimal</span>
+          
+          <svg viewBox="0 0 100 100" width="60" height="60">
+            <path class="sparkle" d="M 70 12 Q 70 22 80 22 Q 70 22 70 32 Q 70 22 60 22 Q 70 22 70 12 Z" fill="#d4af37"/>
+            <polygon points="50,22 75,42 50,82 25,42" fill="none" stroke="#d4af37" stroke-width="2.5" stroke-linejoin="round"/>
+            <line x1="50" y1="22" x2="50" y2="82" stroke="#d4af37" stroke-width="2"/>
+            <line x1="25" y1="42" x2="75" y2="42" stroke="#d4af37" stroke-width="2"/>
+            <line x1="50" y1="22" x2="36" y2="42" stroke="#d4af37" stroke-width="1.2"/>
+            <line x1="50" y1="22" x2="64" y2="42" stroke="#d4af37" stroke-width="1.2"/>
+          </svg>
+          <h3 class="logo-title" style="font-size: 24px; letter-spacing: 4px; margin-top: 14px;">EUNOIA</h3>
+          <div class="logo-divider" style="margin: 10px 0;"></div>
+          <p class="logo-tagline" style="font-size: 8px; letter-spacing: 4px;">beautiful thinking</p>
+          
+          <span class="variant-info-hover">Transparent Backdrop / Iconography</span>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- ── 4. FOOTER ── -->
+  <footer>
+    ✦ EUNOIA · 2026 ✦
+  </footer>
+
+  <!-- Copy Color Script -->
+  <script>
+    function copyHex(element, hex) {
+      navigator.clipboard.writeText(hex).then(() => {
+        const toast = element.querySelector('.copy-toast');
+        const origText = toast.innerText;
+        toast.innerText = 'Copied!';
+        toast.style.opacity = '1';
+        toast.style.backgroundColor = '#10b981'; // Green
+        
+        setTimeout(() => {
+          toast.style.opacity = '';
+          toast.style.backgroundColor = '';
+          toast.innerText = origText;
+        }, 1500);
+      });
+    }
+  </script>
+</body>
+</html>
